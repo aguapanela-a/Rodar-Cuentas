@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class Movimiento {
-    private Long usuarioId;
+    private String cedula;
     private String tipo;
     private BigDecimal monto;
     private String referencia;

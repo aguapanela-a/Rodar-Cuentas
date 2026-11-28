@@ -22,16 +22,16 @@ public class RecargarSaldoImpl implements RecargarSaldoIn {
 
     // finalmente retorna la url de la pasarela de pagos para que el front redirija al usuario
     @Override
-    public String recargarSaldo(Long usuarioId, BigDecimal valor) {
+    public String recargarSaldo(String cedula, BigDecimal valor) {
         // llama nucleo para que verifique el valor de la recarga
         verificarRecarga.verificar(valor);
 
         // llama a puerto de salida de ususarios para verificar existencia
-        usuariosCrud.obtenerUsuario(usuarioId)
+        usuariosCrud.obtenerUsuario(cedula)
                 .orElseThrow(() -> new BusinessException("usuario_no_encontrado", "El usuario no existe"));
 
-        // llama a puerto de salida de pagos para procesar el pago
-        ResultadoPago resultado = pasarelaPagos.procesarPago(usuarioId, valor);
+        // llama a puerto de salida de pagos para generar el enlace de pago
+        ResultadoPago resultado = pasarelaPagos.procesarPago(cedula, valor);
         if (resultado == null || !resultado.isExitoso() || resultado.getUrl() == null || resultado.getUrl().isBlank()) {
             throw new BusinessException("pago_rechazado", "La pasarela de pagos rechazó la transacción");
         }

@@ -1,6 +1,6 @@
 package com.example.midliquidacion.aplicacion.casosUso;
 
-import com.example.midliquidacion.aplicacion.DTOs.MoviemientoSalidaDTO;
+import com.example.midliquidacion.infraestructura.DTOs.MoviemientoSalidaDTO;
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.CrearMovimientoIn;
 
 import java.math.BigDecimal;
@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 
 public class CrearMovimientoImpl implements CrearMovimientoIn {
     @Override
-    public MoviemientoSalidaDTO crearMovimiento(Long usuarioId, String tipoMovimiento, String referencia, BigDecimal monto) {
+    public MoviemientoSalidaDTO crearMovimiento(String cedula, String tipoMovimiento, String referencia, BigDecimal monto) {
 
         // por ejemplo aqui
         // 1. llama al  puerto de salida que consulta viaje a Viajes y Zonas
@@ -23,7 +23,7 @@ public class CrearMovimientoImpl implements CrearMovimientoIn {
 
 
         return MoviemientoSalidaDTO.builder()
-                .usuarioId(usuarioId)
+                .cedula(cedula)
                 .tipo(tipoMovimiento)
                 .monto(monto)
                 .referencia(referencia)

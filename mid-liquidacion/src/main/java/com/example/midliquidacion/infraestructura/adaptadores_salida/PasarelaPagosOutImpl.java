@@ -33,7 +33,7 @@ public class PasarelaPagosOutImpl implements PasarelaPagosOut {
 
 
     @Override
-    public ResultadoPago procesarPago(Long usuarioId, BigDecimal valor) {
+    public ResultadoPago procesarPago(String cedula, BigDecimal valor) {
         try {
             StripeClient cliente = new StripeClient(apiKey);
             Price precio = servicioProducto.crearPrecio(cliente, valor);
@@ -41,7 +41,7 @@ public class PasarelaPagosOutImpl implements PasarelaPagosOut {
                     .setMode(SessionCreateParams.Mode.PAYMENT)
                     .setSuccessUrl(urlExito)
                     .setCancelUrl(urlCancelacion)
-                    .putMetadata("usuarioId", usuarioId.toString())
+                    .putMetadata("cedula", cedula)
                     .putMetadata("monto", valor.toString())
                     .addLineItem(SessionCreateParams.LineItem.builder()
                             .setPrice(precio.getId())

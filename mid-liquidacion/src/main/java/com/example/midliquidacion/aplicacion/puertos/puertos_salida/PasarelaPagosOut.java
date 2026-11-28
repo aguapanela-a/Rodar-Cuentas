@@ -4,5 +4,5 @@ import com.example.midliquidacion.dominio.modelos.ResultadoPago;
 import java.math.BigDecimal;
 
 public interface PasarelaPagosOut {
-    ResultadoPago procesarPago(Long usuarioId, BigDecimal valor);
+    ResultadoPago procesarPago(String cedula, BigDecimal valor);
 }

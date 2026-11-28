@@ -1,4 +1,4 @@
-package com.example.midliquidacion.aplicacion.DTOs;
+package com.example.midliquidacion.infraestructura.DTOs;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Builder
 public class MoviemientoSalidaDTO {
-    private Long usuarioId;
+    private String cedula;
     private String tipo;
     private BigDecimal monto;
     private String referencia;

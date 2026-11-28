@@ -17,7 +17,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(properties = {
         "stripie.secretkey=sk_test_ficticia",
         "stripe.checkout.success-url=https://example.com/exito",
-        "stripe.checkout.cancel-url=https://example.com/cancelacion"
+        "stripe.checkout.cancel-url=https://example.com/cancelacion",
+        "stripe.webhook.secret=whsec_test_ficticia"
 })
 class MidLiquidacionApplicationTests {
 
@@ -33,12 +34,11 @@ class MidLiquidacionApplicationTests {
         assertEquals(1, contexto.getBeansOfType(CrearMovimientoOut.class).size());
 
         RecargarSaldoIn recarga = contexto.getBean(RecargarSaldoIn.class);
-        assertThrows(BusinessException.class, () -> recarga.recargarSaldo(1L, BigDecimal.ZERO));
-        assertThrows(UnsupportedOperationException.class, () -> recarga.recargarSaldo(1L, BigDecimal.ONE));
+        assertThrows(BusinessException.class, () -> recarga.recargarSaldo("123456789", BigDecimal.ZERO));
+        assertThrows(UnsupportedOperationException.class, () -> recarga.recargarSaldo("123456789", BigDecimal.ONE));
         assertThrows(UnsupportedOperationException.class,
-                () -> contexto.getBean(UsuariosCrudOut.class).obtenerUsuario(1L));
+                () -> contexto.getBean(UsuariosCrudOut.class).obtenerUsuario("123456789"));
         assertThrows(UnsupportedOperationException.class,
                 () -> contexto.getBean(CrearMovimientoOut.class).guardar(null));
     }
-
 }
