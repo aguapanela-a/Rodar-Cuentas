@@ -4,6 +4,7 @@ import com.example.midliquidacion.aplicacion.casosUso.CrearMovimientoImpl;
 import com.example.midliquidacion.aplicacion.casosUso.RecargarSaldoImpl;
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.CrearMovimientoIn;
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.RecargarSaldoIn;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.CrearMovimientoOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.PasarelaPagosOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.UsuariosCrudOut;
 import com.example.midliquidacion.dominio.servicios.VerificarRecarga;
@@ -25,8 +26,8 @@ public class ConfiguracionApp {
     }
 
     @Bean
-    public CrearMovimientoIn crearMovimientoIn() {
-        return new CrearMovimientoImpl();
+    public CrearMovimientoIn crearMovimientoIn(CrearMovimientoOut crearMovimientoOut) {
+        return new CrearMovimientoImpl(crearMovimientoOut);
     }
 
     @Bean

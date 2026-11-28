@@ -1,33 +1,51 @@
 package com.example.midliquidacion.aplicacion.casosUso;
 
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.CrearMovimientoOut;
+import com.example.midliquidacion.dominio.modelos.Movimiento;
 import com.example.midliquidacion.infraestructura.DTOs.MoviemientoSalidaDTO;
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.CrearMovimientoIn;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 
 //clases Orquetadoras SI PUEDE USAR SPRINGBOOT
 
 public class CrearMovimientoImpl implements CrearMovimientoIn {
+
+
+    private final CrearMovimientoOut crearMovimientoOut;
+
+    public CrearMovimientoImpl(CrearMovimientoOut crearMovimientoOut) {
+        this.crearMovimientoOut = crearMovimientoOut;
+    }
+
     @Override
     public MoviemientoSalidaDTO crearMovimiento(String cedula, String tipoMovimiento, String referencia, BigDecimal monto) {
 
-        // por ejemplo aqui
-        // 1. llama al  puerto de salida que consulta viaje a Viajes y Zonas
-        // 2. Llama a dominio la clase de calcular tarifa y le pasa la info del viaje -- luego recibe solo el dinero que debe descontar
-        // 3. con ese dinero, llama a puerto de salida de leer saldo, ese saldo disponible y el que debe descontar se lo pasa al domionio descontar saldo
-        // 4. descontar saldo solamente dice si si se puede o no se puede
-        // 5. si si se puede se llama al puerto de salida crear movimiento para que cree un debito y ese crud descuente
-        // 6.  si no pues retorna error
-        // NOTA. si se da cuenta, los casos de uso en la capa de aplicacion orquestan, mas no calcula, verifica, etc.
+        // validar que el tipo de movimiento sea correcto
+        if (!TipoMovimiento.valueOf(tipoMovimiento.toUpperCase()).name().equals(tipoMovimiento.toUpperCase())) {
+            throw new IllegalArgumentException("Tipo de movimiento inválido: " + tipoMovimiento);
+        }
 
+        //crea objeto pojo movimiento
+        Movimiento movimiento = new Movimiento(cedula, tipoMovimiento,monto, referencia, LocalDateTime.now());
 
+        // crear el movimiento llamando al puerto de salida
+        crearMovimientoOut.crearMovimiento(movimiento);
+
+        //retorna la info del movimiento
         return MoviemientoSalidaDTO.builder()
                 .cedula(cedula)
                 .tipo(tipoMovimiento)
                 .monto(monto)
                 .referencia(referencia)
                 .build();
+    }
+
+    private enum TipoMovimiento {
+        DEBITO,
+        RECARGA
     }
 
 }

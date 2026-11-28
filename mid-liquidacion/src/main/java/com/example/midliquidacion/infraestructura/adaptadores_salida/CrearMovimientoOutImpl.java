@@ -6,10 +6,11 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class CrearMovimientoOutImpl implements CrearMovimientoOut {
+
     @Override
-    public void guardar(Movimiento movimiento) {
-        // TODO: Implementar adaptador de salida en infraestructura
-        throw new UnsupportedOperationException("Adaptador de movimientos pendiente de implementación");
+    public void crearMovimiento(Movimiento movimiento) {
+
+
 
     }
     // estos implementan los puertos de salida
