@@ -36,7 +36,7 @@ public class CrearMovimientoImpl implements CrearMovimientoIn {
 
         //retorna la info del movimiento
         return MoviemientoSalidaDTO.builder()
-                .cedula(cedula)
+                .usuario_id(cedula)
                 .tipo(tipoMovimiento)
                 .monto(monto)
                 .referencia(referencia)
