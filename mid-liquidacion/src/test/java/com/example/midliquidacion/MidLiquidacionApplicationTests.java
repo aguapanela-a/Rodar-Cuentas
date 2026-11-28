@@ -5,8 +5,10 @@ import com.example.midliquidacion.aplicacion.puertos.puertos_salida.CrearMovimie
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.PasarelaPagosOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.UsuariosCrudOut;
 import com.example.midliquidacion.dominio.excepciones.BusinessException;
+import com.example.midliquidacion.dominio.modelos.Movimiento;
 import com.example.midliquidacion.dominio.servicios.VerificarRecarga;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,7 +40,8 @@ class MidLiquidacionApplicationTests {
         assertThrows(UnsupportedOperationException.class, () -> recarga.recargarSaldo("123456789", BigDecimal.ONE));
         assertThrows(UnsupportedOperationException.class,
                 () -> contexto.getBean(UsuariosCrudOut.class).obtenerUsuario("123456789"));
-        assertThrows(UnsupportedOperationException.class,
-                () -> contexto.getBean(CrearMovimientoOut.class).guardar(null));
+
+        Movimiento movimiento = new Movimiento("123456789", "recarga", new BigDecimal("1000"), "", LocalDateTime.now());
+        assertDoesNotThrow(() -> contexto.getBean(CrearMovimientoOut.class).crearMovimiento(movimiento));
     }
 }
