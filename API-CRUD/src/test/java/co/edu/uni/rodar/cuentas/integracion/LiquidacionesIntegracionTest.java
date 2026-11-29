@@ -96,6 +96,23 @@ class LiquidacionesIntegracionTest extends IntegracionBase {
     }
 
     @Test
+    void billeteraIndicaSiHayLiquidacionPendiente() throws Exception {
+        String cedula = crearUsuarioActivo();
+        mvc.perform(get("/usuarios/{id}/billetera", cedula))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.liquidacion_pendiente").value(false));
+
+        String respuesta = crearLiquidacion(cedula).andReturn().getResponse().getContentAsString();
+        String id = JsonPath.read(respuesta, "$.id");
+        mvc.perform(get("/usuarios/{id}/billetera", cedula))
+                .andExpect(jsonPath("$.liquidacion_pendiente").value(true));
+
+        cambiarEstadoLiquidacion(id, "realizada").andExpect(status().isOk());
+        mvc.perform(get("/usuarios/{id}/billetera", cedula))
+                .andExpect(jsonPath("$.liquidacion_pendiente").value(false));
+    }
+
+    @Test
     void cambiarAEstadoDesconocidoResponde400() throws Exception {
         String respuesta = crearLiquidacion(crearUsuarioActivo()).andReturn().getResponse().getContentAsString();
         String id = JsonPath.read(respuesta, "$.id");

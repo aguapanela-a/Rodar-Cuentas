@@ -37,11 +37,15 @@ public class BilleteraService {
         billeteraRepository.save(billetera);
     }
 
-    /** Saldo actual. Funciona aunque el usuario esté INACTIVO. */
+    /**
+     * Saldo actual. Funciona aunque el usuario esté INACTIVO.
+     * {@code liquidacionPendiente} lo calcula el controller con LiquidacionService: este service no puede
+     * depender de LiquidacionService porque se formaría un ciclo (Liquidacion → Usuario → Billetera).
+     */
     @Transactional(readOnly = true)
-    public BilleteraResponse consultar(String cedula) {
+    public BilleteraResponse consultar(String cedula, boolean liquidacionPendiente) {
         return billeteraRepository.findByUsuario_Cedula(cedula)
-                .map(BilleteraResponse::desde)
+                .map(billetera -> BilleteraResponse.desde(billetera, liquidacionPendiente))
                 .orElseThrow(() -> RecursoNoEncontradoException.usuario(cedula));
     }
 

@@ -43,6 +43,12 @@ public class LiquidacionService {
                 .toList();
     }
 
+    /** true si el usuario tiene alguna liquidación PENDIENTE. No valida que el usuario exista. */
+    @Transactional(readOnly = true)
+    public boolean tienePendiente(String cedula) {
+        return liquidacionRepository.existsByUsuario_CedulaAndEstado(cedula, EstadoLiquidacion.PENDIENTE);
+    }
+
     /** Cambia a PENDIENTE o REALIZADA. Si ya tiene ese estado no cambia nada. */
     @Transactional
     public LiquidacionResponse cambiarEstado(UUID liquidacionId, EstadoLiquidacionRequest solicitud) {
