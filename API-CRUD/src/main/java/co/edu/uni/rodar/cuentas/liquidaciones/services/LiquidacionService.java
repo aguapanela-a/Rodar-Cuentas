@@ -26,8 +26,8 @@ public class LiquidacionService {
 
     /** Crea una liquidación PENDIENTE. El usuario debe existir (404) y estar ACTIVO (409 usuario_inactivo). */
     @Transactional
-    public LiquidacionResponse crear(String cedula, CrearLiquidacionRequest solicitud) {
-        Usuario usuario = usuarioService.obtenerActivo(cedula);
+    public LiquidacionResponse crear(CrearLiquidacionRequest solicitud) {
+        Usuario usuario = usuarioService.obtenerActivo(solicitud.cedula());
 
         Liquidacion liquidacion = new Liquidacion();
         liquidacion.setUsuario(usuario);

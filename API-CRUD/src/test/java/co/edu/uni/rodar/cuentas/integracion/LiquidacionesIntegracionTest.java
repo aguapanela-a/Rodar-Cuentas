@@ -20,9 +20,9 @@ class LiquidacionesIntegracionTest extends IntegracionBase {
     }
 
     private ResultActions crearLiquidacion(String cedula, String referencia) throws Exception {
-        return mvc.perform(post("/usuarios/{id}/liquidaciones", cedula)
+        return mvc.perform(post("/liquidaciones")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"referencia\": \"" + referencia + "\"}"));
+                .content("{\"cedula\": \"" + cedula + "\", \"referencia\": \"" + referencia + "\"}"));
     }
 
     private ResultActions cambiarEstadoLiquidacion(String id, String estado) throws Exception {
@@ -47,9 +47,18 @@ class LiquidacionesIntegracionTest extends IntegracionBase {
     void crearLiquidacionSinReferenciaResponde400() throws Exception {
         String cedula = crearUsuarioActivo();
 
-        mvc.perform(post("/usuarios/{id}/liquidaciones", cedula)
+        mvc.perform(post("/liquidaciones")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{}"))
+                        .content("{\"cedula\": \"" + cedula + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"));
+    }
+
+    @Test
+    void crearLiquidacionSinCedulaResponde400() throws Exception {
+        mvc.perform(post("/liquidaciones")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"referencia\": \"viaje-0042\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.codigo").value("solicitud_invalida"));
     }

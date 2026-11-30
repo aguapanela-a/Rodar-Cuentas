@@ -212,9 +212,10 @@ Errores: 400 solicitud_invalida | 404 usuario_no_encontrado
 ------------------------------------------------------------
 11. Crear liquidación (queda en estado pendiente)
 ------------------------------------------------------------
-Endpoint -> POST - /usuarios/{usuarioId}/liquidaciones
+Endpoint -> POST - /liquidaciones
 Input:
 {
+  "cedula": "1032456789",          // cédula del usuario (obligatoria, solo dígitos)
   "referencia": "viaje-0042"       // id del viaje (obligatorio, máx. 100)
 }
 Output (201):

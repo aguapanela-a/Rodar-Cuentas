@@ -403,44 +403,6 @@ paths:
   /usuarios/{usuarioId}/liquidaciones:
     parameters:
       - $ref: '#/components/parameters/CedulaMovimientos'
-    post:
-      tags: [Liquidaciones]
-      operationId: crearLiquidacion
-      summary: Crea una liquidación en estado `pendiente` para el usuario
-      description: |
-        Recibe la referencia (id del viaje) al que pertenece la liquidación.
-        El usuario debe existir (404) y estar activo (409 `usuario_inactivo`).
-      security:
-        - gatewayOAuth: ['billetera:escribir']
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CrearLiquidacion'
-            example:
-              referencia: viaje-0042
-      responses:
-        '201':
-          description: Liquidación creada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Liquidacion'
-        '400':
-          $ref: '#/components/responses/SolicitudInvalida'
-        '401':
-          $ref: '#/components/responses/NoAutenticado'
-        '403':
-          $ref: '#/components/responses/SinPermiso'
-        '404':
-          $ref: '#/components/responses/UsuarioNoEncontrado'
-        '409':
-          description: El usuario está desactivado (`usuario_inactivo`)
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
     get:
       tags: [Liquidaciones]
       operationId: listarLiquidaciones
@@ -465,6 +427,47 @@ paths:
           $ref: '#/components/responses/SinPermiso'
         '404':
           $ref: '#/components/responses/UsuarioNoEncontrado'
+
+  /liquidaciones:
+    post:
+      tags: [Liquidaciones]
+      operationId: crearLiquidacion
+      summary: Crea una liquidación en estado `pendiente` para el usuario
+      description: |
+        Recibe la cédula del usuario y la referencia (id del viaje) al que pertenece la liquidación.
+        El usuario debe existir (404) y estar activo (409 `usuario_inactivo`).
+      security:
+        - gatewayOAuth: ['billetera:escribir']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearLiquidacion'
+            example:
+              cedula: '1032456789'
+              referencia: viaje-0042
+      responses:
+        '201':
+          description: Liquidación creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Liquidacion'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/UsuarioNoEncontrado'
+        '409':
+          description: El usuario está desactivado (`usuario_inactivo`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 
   /liquidaciones/{liquidacionId}:
     parameters:
@@ -814,9 +817,14 @@ components:
 
     CrearLiquidacion:
       type: object
-      required: [referencia]
+      required: [cedula, referencia]
       additionalProperties: false
       properties:
+        cedula:
+          type: string
+          pattern: '^\d{1,20}$'
+          description: Cédula del usuario dueño de la liquidación
+          example: '1032456789'
         referencia:
           type: string
           minLength: 1
