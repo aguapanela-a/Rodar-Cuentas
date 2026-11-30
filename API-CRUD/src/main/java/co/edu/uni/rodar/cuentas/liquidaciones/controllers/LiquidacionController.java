@@ -24,12 +24,11 @@ public class LiquidacionController {
 
     private final LiquidacionService liquidacionService;
 
-    /** Crea una liquidación pendiente para el usuario, asociada al viaje indicado en "referencia". */
-    @PostMapping("/usuarios/{usuarioId}/liquidaciones")
+    /** Crea una liquidación pendiente. El cuerpo trae la cédula del usuario y la referencia (id del viaje). */
+    @PostMapping("/liquidaciones")
     @ResponseStatus(HttpStatus.CREATED)
-    public LiquidacionResponse crear(@PathVariable("usuarioId") String cedula,
-                                     @Valid @RequestBody CrearLiquidacionRequest solicitud) {
-        return liquidacionService.crear(cedula, solicitud);
+    public LiquidacionResponse crear(@Valid @RequestBody CrearLiquidacionRequest solicitud) {
+        return liquidacionService.crear(solicitud);
     }
 
     @GetMapping("/usuarios/{usuarioId}/liquidaciones")
