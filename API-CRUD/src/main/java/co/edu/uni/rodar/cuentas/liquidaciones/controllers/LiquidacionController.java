@@ -1,5 +1,6 @@
 package co.edu.uni.rodar.cuentas.liquidaciones.controllers;
 
+import co.edu.uni.rodar.cuentas.liquidaciones.dto.CrearLiquidacionRequest;
 import co.edu.uni.rodar.cuentas.liquidaciones.dto.EstadoLiquidacionRequest;
 import co.edu.uni.rodar.cuentas.liquidaciones.dto.LiquidacionResponse;
 import co.edu.uni.rodar.cuentas.liquidaciones.services.LiquidacionService;
@@ -23,11 +24,12 @@ public class LiquidacionController {
 
     private final LiquidacionService liquidacionService;
 
-    /** Crea una liquidación pendiente para el usuario. No lleva cuerpo. */
+    /** Crea una liquidación pendiente para el usuario, asociada al viaje indicado en "referencia". */
     @PostMapping("/usuarios/{usuarioId}/liquidaciones")
     @ResponseStatus(HttpStatus.CREATED)
-    public LiquidacionResponse crear(@PathVariable("usuarioId") String cedula) {
-        return liquidacionService.crear(cedula);
+    public LiquidacionResponse crear(@PathVariable("usuarioId") String cedula,
+                                     @Valid @RequestBody CrearLiquidacionRequest solicitud) {
+        return liquidacionService.crear(cedula, solicitud);
     }
 
     @GetMapping("/usuarios/{usuarioId}/liquidaciones")

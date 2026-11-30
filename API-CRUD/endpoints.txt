@@ -213,14 +213,18 @@ Errores: 400 solicitud_invalida | 404 usuario_no_encontrado
 11. Crear liquidación (queda en estado pendiente)
 ------------------------------------------------------------
 Endpoint -> POST - /usuarios/{usuarioId}/liquidaciones
-Input: (ninguno, sin cuerpo)
+Input:
+{
+  "referencia": "viaje-0042"       // id del viaje (obligatorio, máx. 100)
+}
 Output (201):
 {
   "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
   "cedula": "1032456789",
+  "referencia": "viaje-0042",
   "estado": "pendiente"
 }
-Errores: 404 usuario_no_encontrado | 409 usuario_inactivo
+Errores: 400 solicitud_invalida | 404 usuario_no_encontrado | 409 usuario_inactivo
 
 
 ------------------------------------------------------------
@@ -233,11 +237,13 @@ Output (200) - lista vacía [] si no tiene liquidaciones:
   {
     "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
     "cedula": "1032456789",
+    "referencia": "viaje-0042",
     "estado": "pendiente"
   },
   {
     "id": "9b2e4c1d-0a7f-4e3b-8c5d-1f2a3b4c5d6e",
     "cedula": "1032456789",
+    "referencia": "viaje-0043",
     "estado": "realizada"
   }
 ]
@@ -256,6 +262,7 @@ Output (200):
 {
   "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
   "cedula": "1032456789",
+  "referencia": "viaje-0042",
   "estado": "realizada"
 }
 Errores: 400 solicitud_invalida (estado desconocido o id que no es UUID) | 404 liquidacion_no_encontrada

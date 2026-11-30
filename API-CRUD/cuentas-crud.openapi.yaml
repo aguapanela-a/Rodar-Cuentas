@@ -408,9 +408,18 @@ paths:
       operationId: crearLiquidacion
       summary: Crea una liquidación en estado `pendiente` para el usuario
       description: |
-        No lleva cuerpo. El usuario debe existir (404) y estar activo (409 `usuario_inactivo`).
+        Recibe la referencia (id del viaje) al que pertenece la liquidación.
+        El usuario debe existir (404) y estar activo (409 `usuario_inactivo`).
       security:
         - gatewayOAuth: ['billetera:escribir']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearLiquidacion'
+            example:
+              referencia: viaje-0042
       responses:
         '201':
           description: Liquidación creada
@@ -418,6 +427,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Liquidacion'
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -801,9 +812,21 @@ components:
         estado:
           $ref: '#/components/schemas/EstadoLiquidacion'
 
+    CrearLiquidacion:
+      type: object
+      required: [referencia]
+      additionalProperties: false
+      properties:
+        referencia:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: Id del viaje al que pertenece la liquidación
+          example: viaje-0042
+
     Liquidacion:
       type: object
-      required: [id, cedula, estado]
+      required: [id, cedula, referencia, estado]
       properties:
         id:
           type: string
@@ -812,6 +835,10 @@ components:
           type: string
           description: Cédula del usuario dueño de la liquidación
           example: '1032456789'
+        referencia:
+          type: string
+          description: Id del viaje al que pertenece la liquidación
+          example: viaje-0042
         estado:
           $ref: '#/components/schemas/EstadoLiquidacion'
 

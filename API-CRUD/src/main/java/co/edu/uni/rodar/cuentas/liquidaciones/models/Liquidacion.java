@@ -42,6 +42,10 @@ public class Liquidacion {
     )
     private Usuario usuario;
 
+    /** Id del viaje al que pertenece la liquidación. */
+    @Column(name = "referencia", nullable = false, length = 100, updatable = false)
+    private String referencia;
+
     /** Toda liquidación nace PENDIENTE. */
     @Enumerated(EnumType.STRING)
     @Column(name = "estado", nullable = false, length = 10)
