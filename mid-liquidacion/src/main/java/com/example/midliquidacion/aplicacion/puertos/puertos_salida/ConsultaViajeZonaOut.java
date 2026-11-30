@@ -1,7 +1,7 @@
 package com.example.midliquidacion.aplicacion.puertos.puertos_salida;
 
-import com.example.midliquidacion.dominio.modelos.ViajesResponse;
-import com.example.midliquidacion.dominio.modelos.ZonaResponse;
+import com.example.midliquidacion.dominio.modelos.response.ViajesResponse;
+import com.example.midliquidacion.dominio.modelos.response.ZonaResponse;
 
 //Interfaz de consulta API Viajes y Zonas
 

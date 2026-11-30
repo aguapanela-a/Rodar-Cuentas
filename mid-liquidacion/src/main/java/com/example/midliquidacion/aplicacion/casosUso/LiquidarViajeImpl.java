@@ -1,22 +1,141 @@
 package com.example.midliquidacion.aplicacion.casosUso;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.LiquidarViajeIn;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
-import com.example.midliquidacion.dominio.modelos.LiquidacionResponse;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ActualizarLiquidacionOut;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
 
+import com.example.midliquidacion.dominio.modelos.response.LiquidacionEstadoResponse;
+import com.example.midliquidacion.dominio.modelos.response.LiquidacionPorViajeResponse;
+import com.example.midliquidacion.dominio.modelos.response.LiquidacionResponse;
+import com.example.midliquidacion.dominio.modelos.response.ViajesResponse;
+import com.example.midliquidacion.dominio.modelos.response.ZonaResponse;
 
-//Orquestador Principal de Liquidaciones
+import com.example.midliquidacion.dominio.servicios.CalcularMinutos;
+import com.example.midliquidacion.dominio.servicios.CalcularTarifa;
 
 public class LiquidarViajeImpl implements LiquidarViajeIn {
-    
-    public LiquidarViajeImpl(ConsultaViajeZonaOut consultaViajeZonaOut) {
-        this.consultaViajeZonaOut = consultaViajeZonaOut;
-    }
 
+    private final ConsultaViajeZonaOut consultaViajeZonaOut;
+    private final ActualizarLiquidacionOut actualizarLiquidacionOut;
+    private final RegistrarMovimientoOut registrarMovimientoOut;
+    private final CalcularTarifa calcularTarifa;
+    private final CalcularMinutos calcularMinutos;
+
+    public LiquidarViajeImpl(
+            ConsultaViajeZonaOut consultaViajeZonaOut,
+            ActualizarLiquidacionOut actualizarLiquidacionOut,
+            RegistrarMovimientoOut registrarMovimientoOut,
+            CalcularTarifa calcularTarifa,
+            CalcularMinutos calcularMinutos
+    ) {
+        this.consultaViajeZonaOut = consultaViajeZonaOut;
+        this.actualizarLiquidacionOut = actualizarLiquidacionOut;
+        this.registrarMovimientoOut = registrarMovimientoOut;
+        this.calcularTarifa = calcularTarifa;
+        this.calcularMinutos = calcularMinutos;
+    }
 
     @Override
     public LiquidacionResponse liquidarViaje(String viajeId) {
-        //TO DO: Orquestar todo juas juas
-        return null;
+
+        // 1. Consultar y validar viaje
+        ViajesResponse viaje = consultaViajeZonaOut.consultarViaje(viajeId);
+
+        if (viaje == null) {
+            throw new IllegalArgumentException("El viaje no existe");
+        }
+
+        if (!"finalizado".equalsIgnoreCase(viaje.estado())) {
+            throw new IllegalStateException(
+                    "No se puede liquidar un viaje que no ha finalizado"
+            );
+        }
+
+        // 2. Buscar la liquidación correspondiente
+        List<LiquidacionPorViajeResponse> liquidaciones =
+                consultaViajeZonaOut.consultarLiquidaciones(viaje.usuarioId());
+
+        LiquidacionPorViajeResponse liquidacionPendiente =
+                liquidaciones.stream()
+                        .filter(l -> viajeId.equals(l.viajeId()))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalStateException(
+                                "No se encontró la liquidación del viaje"
+                        ));
+
+        if (!"pendiente".equalsIgnoreCase(liquidacionPendiente.estado())) {
+            throw new IllegalStateException(
+                    "La liquidación del viaje ya fue procesada"
+            );
+        }
+
+        // 3. Calcular duración
+        BigDecimal minutos = calcularMinutos.calcularMinutos(
+                viaje.inicioEn(),
+                viaje.finEn()
+        );
+
+        // 4. Consultar zona
+        ZonaResponse zona =
+                consultaViajeZonaOut.consultarZona(viaje.zonaDestinoId());
+
+        if (zona == null) {
+            throw new IllegalStateException(
+                    "No se encontró la información de la zona del viaje"
+            );
+        }
+
+        // 5. Calcular tarifa base
+        BigDecimal tarifaBase = calcularTarifa.calcularTarifa(minutos);
+
+        // 6. Calcular recargo
+        BigDecimal recargo = "recargo".equalsIgnoreCase(zona.tipo())
+                ? calcularTarifa.zonaRecargo(tarifaBase)
+                : BigDecimal.ZERO;
+
+        // 7. Calcular descuento de primer viaje
+        BigDecimal descuento =
+                consultaViajeZonaOut.esPrimerViaje(viaje.usuarioId())
+                        ? calcularTarifa.descuentoPrimerViaje(tarifaBase)
+                        : BigDecimal.ZERO;
+
+        // 8. Calcular total
+        BigDecimal total = calcularTarifa.calcularPrecioFinal(
+                tarifaBase,
+                recargo,
+                descuento
+        );
+
+        // 9. Registrar débito
+        registrarMovimientoOut.registrarDebito(
+                viaje.usuarioId(),
+                total,
+                viajeId,
+                "Liquidación del viaje " + viajeId
+        );
+
+        // 10. Actualizar estado de la liquidación
+        LiquidacionEstadoResponse liquidacionActualizada =
+                actualizarLiquidacionOut.actualizarEstado(
+                        liquidacionPendiente.id(),
+                        "realizada"
+                );
+
+        // 11. Consultar saldo restante y construir respuesta
+        // Aquí falta integrar la consulta de saldo mediante el puerto existente.
+
+        return new LiquidacionResponse(
+                viajeId,
+                minutos,
+                tarifaBase,
+                recargo,
+                descuento,
+                total,
+                liquidacionActualizada.estado()
+        );
     }
 }

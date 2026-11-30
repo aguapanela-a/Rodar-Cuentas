@@ -5,18 +5,19 @@ import java.math.BigDecimal;
 //Clase base que solo va a usar los datos necesarios, para el saldo total (y cada subdato necesario)
 public class CalcularTarifa {
     
-    public BigDecimal calcularTarifa(Integer minutos) {
+    public BigDecimal calcularTarifa(BigDecimal minutos) {
 
-        int minutosSeguros = (minutos != null) ? minutos : 0;
+        BigDecimal minutosSeguros = (minutos != null) ? minutos : BigDecimal.ZERO;
 
-        return BigDecimal.valueOf(minutosSeguros)
-                         .multiply(BigDecimal.valueOf(350))
-                         .add(BigDecimal.valueOf(1000));
+        return minutosSeguros.multiply(BigDecimal.valueOf(350))
+                             .add(BigDecimal.valueOf(1000));
     }
 
 
     public BigDecimal zonaRecargo(BigDecimal tarifaBase){
+
         return tarifaBase.multiply(BigDecimal.valueOf(0.2));
+
     }
 
     public BigDecimal descuentoPrimerViaje(BigDecimal tarifaBase){

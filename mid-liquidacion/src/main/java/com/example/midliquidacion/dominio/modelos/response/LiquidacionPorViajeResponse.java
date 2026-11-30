@@ -1,16 +1,16 @@
-package com.example.midliquidacion.dominio.modelos;
+package com.example.midliquidacion.dominio.modelos.response;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
-public class LiquidacionRequest {
+public class LiquidacionPorViajeResponse {
+
     private String id;
+    private String viajeId;
     private String cedula;
     private String estado;
 }

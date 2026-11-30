@@ -1,4 +1,4 @@
-package com.example.midliquidacion.dominio.modelos;
+package com.example.midliquidacion.dominio.modelos.response;
 
 import java.util.List;
 

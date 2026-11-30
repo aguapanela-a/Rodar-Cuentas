@@ -1,4 +1,4 @@
-package com.example.midliquidacion.dominio.modelos;
+package com.example.midliquidacion.dominio.modelos.response;
 
 import java.math.BigDecimal;
 
@@ -12,9 +12,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class LiquidacionResponse {
+    private String viajeId;
     private BigDecimal tarifaBase;
     private BigDecimal recargo;
     private BigDecimal descuento;
     private BigDecimal total;
     private BigDecimal saldoRestante;
+    private String estadoFinal;
 }

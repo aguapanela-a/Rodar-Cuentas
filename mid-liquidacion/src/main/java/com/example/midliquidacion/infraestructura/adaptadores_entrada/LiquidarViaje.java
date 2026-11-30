@@ -1,10 +1,14 @@
 package com.example.midliquidacion.infraestructura.adaptadores_entrada;
 
-import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.LiquidarViajeIn;
-
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.LiquidarViajeIn;
+import com.example.midliquidacion.dominio.modelos.LiquidacionResponse;
 
 
 //Controller para liquidaciones, tiene el metodo post para liquidar
