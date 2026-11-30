@@ -16,7 +16,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class LiquidacionesIntegracionTest extends IntegracionBase {
 
     private ResultActions crearLiquidacion(String cedula) throws Exception {
-        return mvc.perform(post("/usuarios/{id}/liquidaciones", cedula));
+        return crearLiquidacion(cedula, "viaje-" + UUID.randomUUID());
+    }
+
+    private ResultActions crearLiquidacion(String cedula, String referencia) throws Exception {
+        return mvc.perform(post("/usuarios/{id}/liquidaciones", cedula)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"referencia\": \"" + referencia + "\"}"));
     }
 
     private ResultActions cambiarEstadoLiquidacion(String id, String estado) throws Exception {
@@ -29,11 +35,23 @@ class LiquidacionesIntegracionTest extends IntegracionBase {
     void crearLiquidacionLaDejaPendiente() throws Exception {
         String cedula = crearUsuarioActivo();
 
-        crearLiquidacion(cedula)
+        crearLiquidacion(cedula, "viaje-0042")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.cedula").value(cedula))
+                .andExpect(jsonPath("$.referencia").value("viaje-0042"))
                 .andExpect(jsonPath("$.estado").value("pendiente"));
+    }
+
+    @Test
+    void crearLiquidacionSinReferenciaResponde400() throws Exception {
+        String cedula = crearUsuarioActivo();
+
+        mvc.perform(post("/usuarios/{id}/liquidaciones", cedula)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"));
     }
 
     @Test

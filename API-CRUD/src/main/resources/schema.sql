@@ -54,9 +54,14 @@ CREATE INDEX IF NOT EXISTS ix_movimientos_usuario_fecha ON movimientos (usuario_
 CREATE TABLE IF NOT EXISTS liquidaciones (
     liquidacion_id  UUID         PRIMARY KEY,
     usuario_id      VARCHAR(20)  NOT NULL,
+    referencia      VARCHAR(100) NOT NULL,
     estado          VARCHAR(10)  NOT NULL DEFAULT 'PENDIENTE',
     CONSTRAINT fk_liquidaciones_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios (cedula),
     CONSTRAINT ck_liquidaciones_estado CHECK (estado IN ('PENDIENTE', 'REALIZADA'))
 );
+
+-- Bases creadas antes de agregar la referencia (id del viaje): agrega la columna sin borrar datos.
+-- Queda NULL en las liquidaciones viejas; las nuevas siempre la traen (la API la exige).
+ALTER TABLE liquidaciones ADD COLUMN IF NOT EXISTS referencia VARCHAR(100);
 
 CREATE INDEX IF NOT EXISTS ix_liquidaciones_usuario ON liquidaciones (usuario_id);

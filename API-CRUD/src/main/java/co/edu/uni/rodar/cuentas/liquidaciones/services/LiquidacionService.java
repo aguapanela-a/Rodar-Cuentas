@@ -2,6 +2,7 @@ package co.edu.uni.rodar.cuentas.liquidaciones.services;
 
 import co.edu.uni.rodar.cuentas.common.exceptions.RecursoNoEncontradoException;
 import co.edu.uni.rodar.cuentas.common.util.TextoEnum;
+import co.edu.uni.rodar.cuentas.liquidaciones.dto.CrearLiquidacionRequest;
 import co.edu.uni.rodar.cuentas.liquidaciones.dto.EstadoLiquidacionRequest;
 import co.edu.uni.rodar.cuentas.liquidaciones.dto.LiquidacionResponse;
 import co.edu.uni.rodar.cuentas.liquidaciones.models.EstadoLiquidacion;
@@ -25,11 +26,12 @@ public class LiquidacionService {
 
     /** Crea una liquidación PENDIENTE. El usuario debe existir (404) y estar ACTIVO (409 usuario_inactivo). */
     @Transactional
-    public LiquidacionResponse crear(String cedula) {
+    public LiquidacionResponse crear(String cedula, CrearLiquidacionRequest solicitud) {
         Usuario usuario = usuarioService.obtenerActivo(cedula);
 
         Liquidacion liquidacion = new Liquidacion();
         liquidacion.setUsuario(usuario);
+        liquidacion.setReferencia(solicitud.referencia().trim());
         liquidacion.setEstado(EstadoLiquidacion.PENDIENTE);
         return LiquidacionResponse.desde(liquidacionRepository.save(liquidacion));
     }

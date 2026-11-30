@@ -16,16 +16,34 @@ Administra usuarios, billeteras, movimientos (recargas y débitos idempotentes) 
 | `usuarios` | `cedula` (texto, la elige el usuario) | `primer_nombre`, `segundo_nombre`, `primer_apellido`, `segundo_apellido`, `correo`, `estado` | Correo único (guardado en minúsculas). Segundo nombre y segundo apellido opcionales. `estado` = `ACTIVO`/`INACTIVO` (borrado lógico) |
 | `billeteras` | `billetera_id` (UUID autogenerado) | `usuario_id` → `usuarios.cedula`, `saldo` | 1 a 1: `usuario_id` único |
 | `movimientos` | `movimiento_id` (UUID autogenerado) | `usuario_id` → `usuarios.cedula`, `tipo`, `monto`, `referencia`, `creado_en` | N a 1 con usuario. `tipo` = `RECARGA`/`DEBITO`. `referencia` única |
-| `liquidaciones` | `liquidacion_id` (UUID autogenerado) | `usuario_id` → `usuarios.cedula`, `estado` | N a 1 con usuario. `estado` = `PENDIENTE`/`REALIZADA` |
+| `liquidaciones` | `liquidacion_id` (UUID autogenerado) | `usuario_id` → `usuarios.cedula`, `referencia` (id del viaje), `estado` | N a 1 con usuario. `estado` = `PENDIENTE`/`REALIZADA` |
 
 ## Inicio rápido
 
+**Opción A: todo en Docker** (desde la raíz del repositorio)
+
+```bash
+docker compose up -d --build     # construye la imagen cuentas-crud y levanta BD + API en http://localhost:8080
+docker compose logs -f api-crud  # ver logs de la API
+```
+
+**Opción B: solo la BD en Docker y la API local**
+
 ```bash
 # 1. Levantar PostgreSQL 16 (desde la raíz del repositorio)
-docker compose up -d
+docker compose up -d postgres
 
 # 2. Arrancar el servicio contra PostgreSQL (desde API-CRUD/)
 ./mvnw spring-boot:run
+```
+
+**Imagen suelta** (sin compose, desde `API-CRUD/`):
+
+```bash
+docker build -t cuentas-crud .
+docker run -p 8080:8080 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/rodar_cuentas \
+  -e SPRING_DATASOURCE_USERNAME=postgres -e SPRING_DATASOURCE_PASSWORD=<clave> cuentas-crud
 ```
 
 
