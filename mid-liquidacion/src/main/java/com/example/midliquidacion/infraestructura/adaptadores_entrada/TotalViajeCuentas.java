@@ -1,12 +1,12 @@
 package com.example.midliquidacion.infraestructura.adaptadores_entrada;
 
-import java.time.OffsetDateTime;
+import java.time.YearMonth;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.TotalViajesCuentasIn;
@@ -14,24 +14,26 @@ import com.example.midliquidacion.dominio.modelos.in.response.TotalViajesMesResp
 
 
 
-//Controller para liquidaciones, tiene el metodo post para liquidar
+//Controller para usuarios, tiene el metodo post para tener resumen mensual
+
 
 @RestController
-@RequestMapping("/liquidaciones")
+@RequestMapping("/usuarios")
 public class TotalViajeCuentas {
-    @Autowired
-    private TotalViajesCuentasIn totalViajeCuentasIn;
 
-    
-    @GetMapping
-    public ResponseEntity<TotalViajesMesResponse> l(
-            @RequestBody ViajeCuentasTotalPeticion peticion) {
-        return ResponseEntity.ok(totalViajeCuentasIn.consultarTotalViajesMes(peticion.viajeId(), peticion.anioMes()));
+    private final TotalViajesCuentasIn totalViajeCuentasIn;
+
+    public TotalViajeCuentas(TotalViajesCuentasIn totalViajeCuentasIn) {
+        this.totalViajeCuentasIn = totalViajeCuentasIn;
     }
 
-    public record ViajeCuentasTotalPeticion(
-            String viajeId,
-            OffsetDateTime anioMes
-    ){}
+    @GetMapping("/{id}/resumen-gasto")
+    public ResponseEntity<TotalViajesMesResponse> consultarTotalViajesMes(
+            @PathVariable String id,
+            @RequestParam YearMonth mes) {
 
+        return ResponseEntity.ok(
+            totalViajeCuentasIn.consultarTotalViajesMes(id, mes)
+        );
+    }
 }
