@@ -1,6 +1,5 @@
 package com.example.midliquidacion.infraestructura.adaptadores_entrada;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -16,12 +15,15 @@ import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionRespons
 @RestController
 @RequestMapping("/liquidaciones")
 public class LiquidarViaje {
-    @Autowired
-    private LiquidarViajeIn liquidarViajeIn;
+    private final LiquidarViajeIn liquidarViajeIn;
+
+    public LiquidarViaje(LiquidarViajeIn liquidarViajeIn) {
+        this.liquidarViajeIn = liquidarViajeIn;
+    }
 
     
     @PostMapping
-    public ResponseEntity<LiquidacionResponse> l(
+    public ResponseEntity<LiquidacionResponse> liquidar(
             @RequestBody LiquidarViajePeticion peticion) {
         return ResponseEntity.ok(liquidarViajeIn.liquidarViaje(peticion.viajeId()));
     }

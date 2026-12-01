@@ -2,8 +2,10 @@ package com.example.midliquidacion.infraestructura.adaptadores_salida;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -17,6 +19,8 @@ import com.example.midliquidacion.dominio.excepciones.LiquidationException;
 import com.example.midliquidacion.dominio.modelos.out.response.BilleteraResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
+import com.example.midliquidacion.dominio.modelos.Usuario;
+import com.example.midliquidacion.infraestructura.DTOs.RespuestaUsuarioDTO;
 
 @Component 
 public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
@@ -213,10 +217,15 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
 
     @Override
     public Optional<Usuario> obtenerUsuario(String cedula) {
-        RespuestaUsuarioDTO respuesta = cuentasRestClient.get()
-                .uri("/usuarios/{cedula}", cedula)
-                .retrieve()
-                .body(RespuestaUsuarioDTO.class);
+        RespuestaUsuarioDTO respuesta;
+        try {
+            respuesta = cuentasRestClient.get()
+                    .uri("/usuarios/{cedula}", cedula)
+                    .retrieve()
+                    .body(RespuestaUsuarioDTO.class);
+        } catch (HttpClientErrorException.NotFound ex) {
+            return Optional.empty();
+        }
 
         if (respuesta == null || respuesta.toUsuario() == null) {
             return Optional.empty();

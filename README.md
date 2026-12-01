@@ -3,8 +3,9 @@ Es un servicio que gestiona el cobro  y registro de cuentas por cobrar para un s
 
 ## Configuración de Checkout
 
-En `mid-liquidacion`, configure mediante variables de entorno `STRIPIE_SECRETKEY`,
-`STRIPE_CHECKOUT_SUCCESS_URL` y `STRIPE_CHECKOUT_CANCEL_URL`. La primera contiene
-la clave secreta de Stripe y las otras las URL de redirección. No incluya claves en
-el repositorio. La redirección de éxito no acredita saldo; la confirmación por
-webhook y los adaptadores de usuarios y movimientos siguen pendientes.
+En `mid-liquidacion`, configure mediante variables de entorno `API_CUENTAS_URL`,
+`API_VIAJES_GATEWAY`, `STRIPE_SECRETKEY`, `STRIPE_CHECKOUT_SUCCESS_URL`,
+`STRIPE_CHECKOUT_CANCEL_URL` y `STRIPE_WEBHOOK_SECRET`. No incluya claves en el
+repositorio. La redirección de éxito no acredita saldo: la recarga se registra
+cuando llega el evento firmado `checkout.session.completed` de Stripe. El
+controlador `UsuariosCRUD` continúa como esqueleto sin endpoints.

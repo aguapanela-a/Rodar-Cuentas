@@ -1,7 +1,7 @@
 package com.example.midliquidacion.aplicacion.casosUso;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.PasarelaPagosOut;
-import com.example.midliquidacion.aplicacion.puertos.puertos_salida.UsuariosCrudOut;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUDCuentasOut;
 import com.example.midliquidacion.dominio.excepciones.BusinessException;
 import com.example.midliquidacion.dominio.modelos.ResultadoPago;
 import com.example.midliquidacion.dominio.modelos.Usuario;
@@ -17,7 +17,7 @@ import static org.mockito.Mockito.*;
 
 class RecargarSaldoImplTest {
     private final VerificarRecarga verificador = spy(new VerificarRecarga());
-    private final UsuariosCrudOut usuarios = mock(UsuariosCrudOut.class);
+    private final ConsultaCRUDCuentasOut usuarios = mock(ConsultaCRUDCuentasOut.class);
     private final PasarelaPagosOut pasarela = mock(PasarelaPagosOut.class);
     private final RecargarSaldoImpl caso = new RecargarSaldoImpl(verificador, usuarios, pasarela);
     private final String cedula = "123456789";

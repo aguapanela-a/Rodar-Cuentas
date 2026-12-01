@@ -10,20 +10,19 @@ public class RestClientConfig {
 
     @Bean("cuentasRestClient")
     public RestClient cuentasRestClient(
-        RestClient.Builder builder,
         @Value("${api.cuentas.url}") String url
     ) {
-        return builder
+        return RestClient.builder()
             .baseUrl(url)
             .build();
     }
 
     @Bean("viajesRestClient")
     public RestClient viajesRestClient(
-        RestClient.Builder builder,
         @Value("${api.viajes.gateway}") String url
     ) {
-        return builder
+        return RestClient.builder()
             .baseUrl(url)
             .build();   
+    }
 }
