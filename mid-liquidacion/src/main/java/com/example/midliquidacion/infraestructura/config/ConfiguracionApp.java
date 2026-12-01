@@ -37,8 +37,8 @@ public class ConfiguracionApp {
     }
 
     @Bean
-    public RestClient restClient(RestClient.Builder builder) {
-        return builder
+    public RestClient restClient() {
+        return RestClient.builder()
                 .baseUrl(url)
                 .build();
     }
