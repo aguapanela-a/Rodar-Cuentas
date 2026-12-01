@@ -10,10 +10,10 @@ import org.springframework.web.client.RestClient;
 @Service
 public class CrearMovimientoOutImpl implements CrearMovimientoOut {
 
-    private final RestClient restClient;
+    private final RestClient CuentasRestClient;
 
-    public CrearMovimientoOutImpl(RestClient restClient) {
-        this.restClient = restClient;
+    public CrearMovimientoOutImpl(@Qualifier("cuentasRestClient") RestClient CuentasRestClient) {
+        this.CuentasRestClient = CuentasRestClient;
     }
 
     @Override
@@ -21,7 +21,7 @@ public class CrearMovimientoOutImpl implements CrearMovimientoOut {
 
         String cedula = movimiento.getUsuario_id();
 
-        restClient.post()
+        CuentasRestClient.post()
                 .uri("/billeteras/{cedula}/movimientos", cedula)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
