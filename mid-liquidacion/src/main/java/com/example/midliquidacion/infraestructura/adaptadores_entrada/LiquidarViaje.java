@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.LiquidarViajeIn;
-import com.example.midliquidacion.dominio.modelos.LiquidacionResponse;
+import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
 
 
 //Controller para liquidaciones, tiene el metodo post para liquidar

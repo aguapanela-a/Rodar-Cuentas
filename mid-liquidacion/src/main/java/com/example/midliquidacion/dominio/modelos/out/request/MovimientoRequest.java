@@ -2,7 +2,7 @@ package com.example.midliquidacion.dominio.modelos.response;
 
 import java.math.BigDecimal;
 
-public record MovimientoResponse(
+public record MovimientoRequest(
         String id,
         String cedula,
         String tipo,

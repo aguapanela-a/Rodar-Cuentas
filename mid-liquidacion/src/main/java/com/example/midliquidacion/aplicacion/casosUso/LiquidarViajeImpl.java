@@ -55,6 +55,7 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
             );
         }
 
+
         // 2. Buscar la liquidación correspondiente
         List<LiquidacionPorViajeResponse> liquidaciones =
                 consultaViajeZonaOut.consultarLiquidaciones(viaje.usuarioId());
@@ -72,6 +73,10 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
                     "La liquidación del viaje ya fue procesada"
             );
         }
+
+        //TODO: Confirmar que el movimiento no exista con el viajeId y si ya se cobró, cambiar el estado
+        //TODO: Meterle códigos de respuesta
+
 
         // 3. Calcular duración
         BigDecimal minutos = calcularMinutos.calcularMinutos(
@@ -110,7 +115,11 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
                 descuento
         );
 
-        // 9. Registrar débito
+        // 9. Validar que el saldo alcance
+
+
+
+        // 10. Registrar débito
         registrarMovimientoOut.registrarDebito(
                 viaje.usuarioId(),
                 total,
