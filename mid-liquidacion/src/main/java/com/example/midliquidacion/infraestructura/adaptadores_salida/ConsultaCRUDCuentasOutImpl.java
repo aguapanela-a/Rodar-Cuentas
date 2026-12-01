@@ -210,5 +210,19 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
             );
         }
     }
+
+    @Override
+    public Optional<Usuario> obtenerUsuario(String cedula) {
+        RespuestaUsuarioDTO respuesta = cuentasRestClient.get()
+                .uri("/usuarios/{cedula}", cedula)
+                .retrieve()
+                .body(RespuestaUsuarioDTO.class);
+
+        if (respuesta == null || respuesta.toUsuario() == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(respuesta.toUsuario());
+    }
     
 }

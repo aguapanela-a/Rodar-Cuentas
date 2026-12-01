@@ -17,4 +17,7 @@ public interface ConsultaCRUDCuentasOut {
 
     BilleteraResponse consultarSaldo(String usuarioId);
 
+    Optional<Usuario> obtenerUsuario(String cedula);
+
+
 }
