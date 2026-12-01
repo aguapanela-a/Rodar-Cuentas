@@ -73,6 +73,11 @@ public class TotalViajeCuentaImpl implements TotalViajesCuentasIn{
 
 
         //4. Calcular gasto Total
+        BigDecimal gastoTotal = BigDecimal.ZERO;
+        for(MovimientoResponse movimiento : movimientosViajes){
+            gastoTotal = gastoTotal.add(BigDecimal.valueOf(movimiento.getMonto()));
+        }
+
 
         //5. Definir viaje más caro
         
