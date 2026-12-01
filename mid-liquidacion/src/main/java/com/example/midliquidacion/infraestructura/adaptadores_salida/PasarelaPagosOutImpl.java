@@ -22,7 +22,7 @@ public class PasarelaPagosOutImpl implements PasarelaPagosOut {
     private final String urlCancelacion;
 
     public PasarelaPagosOutImpl(ServicioProducto servicioProducto,
-                               @Value("${stripie.secretkey}") String apiKey,
+                               @Value("${stripe.secretkey}") String apiKey,
                                @Value("${stripe.checkout.success-url}") String urlExito,
                                @Value("${stripe.checkout.cancel-url}") String urlCancelacion) {
         this.servicioProducto = servicioProducto;
@@ -33,7 +33,7 @@ public class PasarelaPagosOutImpl implements PasarelaPagosOut {
 
 
     @Override
-    public ResultadoPago procesarPago(Long usuarioId, BigDecimal valor) {
+    public ResultadoPago procesarPago(String cedula, BigDecimal valor) {
         try {
             StripeClient cliente = new StripeClient(apiKey);
             Price precio = servicioProducto.crearPrecio(cliente, valor);
@@ -41,7 +41,7 @@ public class PasarelaPagosOutImpl implements PasarelaPagosOut {
                     .setMode(SessionCreateParams.Mode.PAYMENT)
                     .setSuccessUrl(urlExito)
                     .setCancelUrl(urlCancelacion)
-                    .putMetadata("usuarioId", usuarioId.toString())
+                    .putMetadata("cedula", cedula)
                     .putMetadata("monto", valor.toString())
                     .addLineItem(SessionCreateParams.LineItem.builder()
                             .setPrice(precio.getId())

@@ -14,11 +14,11 @@ public class RecargarSaldo {
     private RecargarSaldoIn recargarSaldoIn;
 
     // String porque solo necesita abrirnsesion de checkout y retornar url de stripe
-    @PostMapping("/{idUsuario}")
+    @PostMapping("/{cedula}")
     public ResponseEntity<String> recargarSaldo(
-            @PathVariable String idUsuario,
+            @PathVariable String cedula,
             @RequestBody RecargarSaldoPeticion peticion) {
-        return ResponseEntity.ok(recargarSaldoIn.recargarSaldo(Long.parseLong(idUsuario), peticion.valor()));
+        return ResponseEntity.ok(recargarSaldoIn.recargarSaldo(cedula, peticion.valor()));
     }
 
     public record RecargarSaldoPeticion(
