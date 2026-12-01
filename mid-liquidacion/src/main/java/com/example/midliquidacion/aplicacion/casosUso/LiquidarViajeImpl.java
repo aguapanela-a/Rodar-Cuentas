@@ -8,6 +8,7 @@ import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUD
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
 import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
+import com.example.midliquidacion.dominio.modelos.out.request.LiquidacionRequest;
 import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ViajesResponse;
@@ -131,14 +132,9 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         // Si el movimiento existe, actualizar el estado de la liquidación
         if (movimientoEncontrado) {
 
-            consultaCRUDCuentasOut.actualizarEstadoLiquidacion(
-                liquidacionPendiente.getId(),
-                "realizada"
-            );
+            cambiarEstadoLiquidacion(liquidacionPendiente.getId());
 
-            // Retornar la misma liquidación, actualizando su estado
-            liquidacionPendiente.setEstado("realizada");
-
+            //Retorna los datos que ya estaban, y cambia el estado sin 
             return new LiquidacionResponse(
                 viajeId,
                 minutos,
@@ -151,7 +147,7 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         }
 
         // 9. Validar que el saldo alcance
-
+        //TO DO: Consultar api crud saldo del usuario
 
 
         // 10. Registrar débito
@@ -163,16 +159,7 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         );
 
         // 10. Actualizar estado de la liquidación
-
-        //TODO: Que este metodo envíe a la api de nicolas
-        // LiquidacionRequest liquidacionActualizada =
-        //         actualizarLiquidacionOut.actualizarEstado(
-        //                 liquidacionPendiente.id(),
-        //                 "realizada"
-        //         );
-
-        // 11. Consultar saldo restante y construir respuesta
-        // TODO: Aquí falta integrar la consulta de saldo mediante el puerto existente.
+        cambiarEstadoLiquidacion(liquidacionPendiente.getId());
 
         // return new LiquidacionResponse(
         //         viajeId,
@@ -184,5 +171,13 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         //         liquidacionActualizada.estado()
         // );
         return null;
+    }
+
+
+    private void cambiarEstadoLiquidacion(String liquidacionId){
+        consultaCRUDCuentasOut.actualizarEstadoLiquidacion(
+            liquidacionId,
+            "realizada"
+        );
     }
 }
