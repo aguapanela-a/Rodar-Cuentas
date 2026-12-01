@@ -1,5 +1,6 @@
 package com.example.midliquidacion.infraestructura.adaptadores_salida;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.core.ParameterizedTypeReference;
@@ -7,6 +8,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUDCuentasOut;
+import com.example.midliquidacion.dominio.modelos.out.request.MovimientoRequest;
+import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 
 @Component 
@@ -28,6 +31,20 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
                     List<LiquidacionPorViajeResponse>>() {});
 
         return liquidaciones != null ? liquidaciones : List.of();
+    }
+
+    @Override
+    public HistorialMovimientosResponse consultarMovimientos(String usuarioId) {
+
+        return restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/usuarios/{usuarioId}/movimientos")
+                        .queryParam("tipo", "debito")
+                        .queryParam("pagina", 1)
+                        .queryParam("tamano", 100)
+                        .build(usuarioId))
+                .retrieve()
+                .body(HistorialMovimientosResponse.class);
     }
     
 }
