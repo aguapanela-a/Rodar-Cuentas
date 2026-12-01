@@ -15,9 +15,11 @@ import org.springframework.context.ApplicationContext;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(properties = {
-        "stripie.secretkey=sk_test_ficticia",
+        "stripe.secretkey=sk_test_ficticia",
         "stripe.checkout.success-url=https://example.com/exito",
-        "stripe.checkout.cancel-url=https://example.com/cancelacion"
+        "stripe.checkout.cancel-url=https://example.com/cancelacion",
+        "stripe.webhook.secret=whsec_test_ficticia",
+        "servicios.cuentas.crud.url=http://localhost:8080"
 })
 class MidLiquidacionApplicationTests {
 
@@ -32,13 +34,7 @@ class MidLiquidacionApplicationTests {
         assertEquals(1, contexto.getBeansOfType(PasarelaPagosOut.class).size());
         assertEquals(1, contexto.getBeansOfType(CrearMovimientoOut.class).size());
 
-        RecargarSaldoIn recarga = contexto.getBean(RecargarSaldoIn.class);
-        assertThrows(BusinessException.class, () -> recarga.recargarSaldo(1L, BigDecimal.ZERO));
-        assertThrows(UnsupportedOperationException.class, () -> recarga.recargarSaldo(1L, BigDecimal.ONE));
-        assertThrows(UnsupportedOperationException.class,
-                () -> contexto.getBean(UsuariosCrudOut.class).obtenerUsuario(1L));
-        assertThrows(UnsupportedOperationException.class,
-                () -> contexto.getBean(CrearMovimientoOut.class).guardar(null));
+        assertThrows(BusinessException.class,
+                () -> contexto.getBean(RecargarSaldoIn.class).recargarSaldo("123456789", BigDecimal.ZERO));
     }
-
 }

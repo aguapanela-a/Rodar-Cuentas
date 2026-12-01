@@ -30,15 +30,15 @@ class RecargaContratosTest {
     void construyeMovimientoYConservaReferenciaDePago() {
         LocalDateTime fecha = LocalDateTime.of(2026, 1, 2, 3, 4);
         BigDecimal monto = new BigDecimal("1.25");
-        Movimiento movimiento = Movimiento.builder().usuarioId(7L).tipo("recarga")
+        Movimiento movimiento = Movimiento.builder().usuario_id("123456789").tipo("recarga")
                 .monto(monto).referencia("ref").creadoEn(fecha).build();
-        assertEquals(7L, movimiento.getUsuarioId());
+        assertEquals("123456789", movimiento.getUsuario_id());
         assertEquals("recarga", movimiento.getTipo());
         assertEquals(monto, movimiento.getMonto());
         assertEquals("ref", movimiento.getReferencia());
         assertEquals(fecha, movimiento.getCreadoEn());
-        assertNull(new Movimiento().getUsuarioId());
-        assertEquals(monto, new Movimiento(7L, "recarga", monto, "ref", fecha).getMonto());
+        assertNull(new Movimiento().getUsuario_id());
+        assertEquals(monto, new Movimiento("123456789", "recarga", monto, "ref", fecha).getMonto());
 
         ResultadoPago resultado = new ResultadoPago(true, "https://checkout.example/sesion");
         assertTrue(resultado.isExitoso());

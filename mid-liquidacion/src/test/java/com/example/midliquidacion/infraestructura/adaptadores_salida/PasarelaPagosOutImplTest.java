@@ -32,7 +32,7 @@ class PasarelaPagosOutImplTest {
         try (MockedConstruction<StripeClient> clientes = mockConstruction(StripeClient.class,
                 withSettings().defaultAnswer(RETURNS_DEEP_STUBS), (cliente, contexto) ->
                         when(cliente.v1().checkout().sessions().create(any(SessionCreateParams.class))).thenReturn(sesion))) {
-            ResultadoPago resultado = pasarela.procesarPago(42L, new BigDecimal("1000"));
+            ResultadoPago resultado = pasarela.procesarPago("123456789", new BigDecimal("1000"));
             assertTrue(resultado.isExitoso());
             assertEquals("https://checkout.example/sesion", resultado.getUrl());
             StripeClient cliente = clientes.constructed().getFirst();
@@ -43,7 +43,8 @@ class PasarelaPagosOutImplTest {
             assertEquals(SessionCreateParams.Mode.PAYMENT, params.getMode());
             assertEquals("https://example.com/exito", params.getSuccessUrl());
             assertEquals("https://example.com/cancelacion", params.getCancelUrl());
-            assertEquals("42", params.getMetadata().get("usuarioId"));
+            assertEquals("123456789", params.getMetadata().get("cedula"));
+            assertEquals("1000", params.getMetadata().get("monto"));
             assertEquals(1, params.getLineItems().size());
             assertEquals("price_123", params.getLineItems().getFirst().getPrice());
             assertEquals(1L, params.getLineItems().getFirst().getQuantity());
@@ -58,7 +59,7 @@ class PasarelaPagosOutImplTest {
         try (MockedConstruction<StripeClient> clientes = mockConstruction(StripeClient.class,
                 withSettings().defaultAnswer(RETURNS_DEEP_STUBS), (cliente, contexto) ->
                         when(cliente.v1().checkout().sessions().create(any(SessionCreateParams.class))).thenReturn(new Session()))) {
-            assertFalse(pasarela.procesarPago(1L, BigDecimal.ONE).isExitoso());
+            assertFalse(pasarela.procesarPago("123456789", BigDecimal.ONE).isExitoso());
         }
     }
 
@@ -67,7 +68,7 @@ class PasarelaPagosOutImplTest {
         ApiException error = new ApiException("fallo", null, null, 500, null);
         when(productos.crearPrecio(any(), any())).thenThrow(error);
         IllegalStateException resultado = assertThrows(IllegalStateException.class,
-                () -> pasarela.procesarPago(1L, BigDecimal.ONE));
+                () -> pasarela.procesarPago("123456789", BigDecimal.ONE));
         assertSame(error, resultado.getCause());
     }
 
@@ -81,7 +82,7 @@ class PasarelaPagosOutImplTest {
                 withSettings().defaultAnswer(RETURNS_DEEP_STUBS), (cliente, contexto) ->
                         when(cliente.v1().checkout().sessions().create(any(SessionCreateParams.class))).thenThrow(error))) {
             IllegalStateException resultado = assertThrows(IllegalStateException.class,
-                    () -> pasarela.procesarPago(1L, BigDecimal.ONE));
+                    () -> pasarela.procesarPago("123456789", BigDecimal.ONE));
             assertSame(error, resultado.getCause());
         }
     }
