@@ -3,10 +3,13 @@ package com.example.midliquidacion.aplicacion.casosUso;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.LiquidarViajeIn;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUDCuentasOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
+import com.example.midliquidacion.dominio.excepciones.LiquidationException;
 import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.BilleteraResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
@@ -48,12 +51,18 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         ViajesResponse viaje = consultaViajeZonaOut.consultarViaje(viajeId);
 
         if (viaje == null) {
-            throw new IllegalArgumentException("El viaje no existe");
+            throw new LiquidationException(
+                HttpStatus.NOT_FOUND,
+                "viaje_no_encontrado",
+                "No se encontró el viaje referido"
+            );
         }
 
         if (!"finalizado".equalsIgnoreCase(viaje.estado())) {
-            throw new IllegalStateException(
-                    "No se puede liquidar un viaje que no ha finalizado"
+            throw new LiquidationException(
+                HttpStatus.CONFLICT,
+                "viaje_no_finalizado",
+                "No se puede liquidar un viaje no finalizado"
             );
         }
 
@@ -67,14 +76,19 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
             liquidaciones.stream()
                 .filter(l -> viajeId.equals(l.getReferencia()))
                 .findFirst()
-                .orElseThrow(() -> new IllegalStateException(
-                        "No se encontró la liquidación del viaje"
-                ));
+                .orElseThrow(() -> new LiquidationException(
+                                        HttpStatus.NOT_FOUND,
+                                        "liquidacion_no_encontrada",
+                                        "No se encontró la liquidación a pagar"
+                                    )
+                );
 
         // Validar que la liquidación esté pendiente
         if (!"pendiente".equalsIgnoreCase(liquidacionPendiente.getEstado())) {
-            throw new IllegalStateException(
-                "La liquidación del viaje ya fue procesada"
+            throw new LiquidationException(
+                HttpStatus.CONFLICT,
+                "liquidacion_ya_procesada",
+                "La liquidación ya se pagó"
             );
         }
 
@@ -90,8 +104,10 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
                 consultaViajeZonaOut.consultarZona(viaje.zonaDestinoId());
 
         if (zona == null) {
-            throw new IllegalStateException(
-                    "No se encontró la información de la zona del viaje"
+            throw new LiquidationException(
+                HttpStatus.NOT_FOUND,
+                "zona_no_encontrada",
+                "No se encontró la zona del viaje"
             );
         }
 
@@ -134,8 +150,10 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
             consultaCRUDCuentasOut.consultarSaldo(viaje.usuarioId());
 
         if (billetera == null) {
-            throw new IllegalStateException(
-                "No se pudo consultar la billetera del usuario"
+            throw new LiquidationException(
+                HttpStatus.NOT_FOUND,
+                "billetera_no_encontrada",
+                "No se encontró la billetera del usuario"
             );
         }
 
@@ -158,8 +176,10 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         if (billetera.getSaldo() == null ||
                 billetera.getSaldo().compareTo(total) < 0) {
 
-            throw new IllegalStateException(
-                "El usuario no cuenta con saldo suficiente para liquidar el viaje"
+            throw new LiquidationException(
+                HttpStatus.CONFLICT,
+                "saldo_insuficiente",
+                "El saldo del usuario no es suficiente"
             );
         }
 
