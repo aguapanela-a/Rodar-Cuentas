@@ -13,10 +13,10 @@ import com.example.midliquidacion.infraestructura.DTOs.RespuestaUsuarioDTO;
 public class UsuariosCrudOutImpl implements UsuariosCrudOut {
 
     // inicializo objeto de tipo RestClient para hacer peticiones HTTP
-    private final RestClient restClient;
+    private final RestClient cuentasRestClient;
 
-    public UsuariosCrudOutImpl(RestClient restClient) {
-        this.restClient = restClient;
+    public UsuariosCrudOutImpl(@Qualifier("cuentasRestClient") RestClient cuentasRestClient) {
+        this.cuentasRestClient = cuentasRestClient;
     }
 
     // recibe un json
@@ -25,7 +25,7 @@ public class UsuariosCrudOutImpl implements UsuariosCrudOut {
 
     @Override
     public Optional<Usuario> obtenerUsuario(String cedula) {
-        RespuestaUsuarioDTO respuesta = restClient.get()
+        RespuestaUsuarioDTO respuesta = cuentasRestClient.get()
                 .uri("/usuarios/{cedula}", cedula)
                 .retrieve()
                 .body(RespuestaUsuarioDTO.class);
