@@ -40,13 +40,15 @@ public class TotalViajeCuentaImpl implements TotalViajesCuentasIn{
         //1. Conseguir de viajes, todos los viajes del usuario, en ese mes
         List<ViajesResponse> viajesUsuarioMes = consultaViajeZonaOut.consultarViajesUsuarioMes(userId, anioMes);
 
-
         if(viajesUsuarioMes == null){
             throw new LiquidationException(
                 HttpStatus.NOT_FOUND,
                 "viajes_no_encontrados", 
             "No se encontraron viajes relacionados al usuario");
         }
+
+
+        int cantidadViajes = viajesUsuarioMes.size();
 
         //2. Sumar los minutos totales
         BigDecimal tiempoTotal = BigDecimal.ZERO;
@@ -74,15 +76,36 @@ public class TotalViajeCuentaImpl implements TotalViajesCuentasIn{
 
         //4. Calcular gasto Total
         BigDecimal gastoTotal = BigDecimal.ZERO;
+        BigDecimal gastoMayor = BigDecimal.ZERO;
+        BigDecimal gastoActual;
+        String viajeMayorId = null;
+
         for(MovimientoResponse movimiento : movimientosViajes){
-            gastoTotal = gastoTotal.add(BigDecimal.valueOf(movimiento.getMonto()));
+            gastoActual = BigDecimal.valueOf(movimiento.getMonto());
+            
+            gastoTotal = gastoTotal.add(gastoActual);
+            
+            if(gastoMayor.compareTo(gastoActual) < 0){
+                gastoMayor = gastoActual;
+                viajeMayorId = movimiento.getReferencia();
+            }
         }
 
 
         //5. Definir viaje más caro
+        final String viajeMasCaroId = viajeMayorId;
+        ViajesResponse viajeMayor = viajesUsuarioMes.stream()
+            .filter(viaje -> viaje.id().equals(viajeMasCaroId))
+            .findFirst()
+            .orElse(null);
         
         //6. Enviar resultado
-        return null;
+        return new TotalViajesMesResponse(
+                        cantidadViajes,
+                        tiempoTotal,
+                        gastoTotal,
+                        viajeMayor
+                    );
     }
     
 }
