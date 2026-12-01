@@ -22,7 +22,7 @@ public class PasarelaPagosOutImpl implements PasarelaPagosOut {
     private final String urlCancelacion;
 
     public PasarelaPagosOutImpl(ServicioProducto servicioProducto,
-                               @Value("${stripie.secretkey}") String apiKey,
+                               @Value("${stripe.secretkey}") String apiKey,
                                @Value("${stripe.checkout.success-url}") String urlExito,
                                @Value("${stripe.checkout.cancel-url}") String urlCancelacion) {
         this.servicioProducto = servicioProducto;
