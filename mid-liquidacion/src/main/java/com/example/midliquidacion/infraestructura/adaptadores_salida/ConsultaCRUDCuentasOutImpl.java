@@ -1,14 +1,13 @@
 package com.example.midliquidacion.infraestructura.adaptadores_salida;
 
-import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUDCuentasOut;
-import com.example.midliquidacion.dominio.modelos.out.request.MovimientoRequest;
 import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 
@@ -45,6 +44,17 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
                         .build(usuarioId))
                 .retrieve()
                 .body(HistorialMovimientosResponse.class);
+    }
+
+    @Override
+    public void actualizarEstadoLiquidacion(
+            String liquidacionId, String estado) {
+
+        restClient.patch()
+                .uri("/liquidaciones/{liquidacionId}", liquidacionId)
+                .body(Map.of("estado", estado))
+                .retrieve()
+                .toBodilessEntity();
     }
     
 }

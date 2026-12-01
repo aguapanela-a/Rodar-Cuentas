@@ -8,6 +8,7 @@ import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUD
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
 import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ViajesResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ZonaResponse;
@@ -24,20 +25,21 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
 
     public LiquidarViajeImpl(
             ConsultaViajeZonaOut consultaViajeZonaOut,
-        //     ActualizarLiquidacionOut actualizarLiquidacionOut,
             RegistrarMovimientoOut registrarMovimientoOut,
             CalcularTarifa calcularTarifa,
             CalcularMinutos calcularMinutos,
             ConsultaCRUDCuentasOut consultaCRUDCuentasOut
     ) {
         this.consultaViajeZonaOut = consultaViajeZonaOut;
-        // this.actualizarLiquidacionOut = actualizarLiquidacionOut;
         this.registrarMovimientoOut = registrarMovimientoOut;
         this.calcularTarifa = calcularTarifa;
         this.calcularMinutos = calcularMinutos;
         this.consultaCRUDCuentasOut = consultaCRUDCuentasOut;
     }
 
+
+
+        //TODO: Meterle códigos de respuesta
     @Override
     public LiquidacionResponse liquidarViaje(String viajeId) {
 
@@ -74,9 +76,6 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
                 "La liquidación del viaje ya fue procesada"
             );
         }
-
-        //TODO: Confirmar que el movimiento no exista con el viajeId y si ya se cobró, cambiar el estado
-        //TODO: Meterle códigos de respuesta
 
 
         // 3. Calcular duración
@@ -115,6 +114,41 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
                 recargo,
                 descuento
         );
+
+        // Consultar historial de movimientos del usuario
+        HistorialMovimientosResponse historial =
+            consultaCRUDCuentasOut.consultarMovimientos(viaje.usuarioId());
+
+        // Verificar si ya existe un débito asociado al viaje
+        boolean movimientoEncontrado = historial != null
+            && historial.getDatos() != null
+            && historial.getDatos().stream()
+                .anyMatch(movimiento ->
+                    "debito".equalsIgnoreCase(movimiento.getTipo())
+                    && viajeId.equals(movimiento.getReferencia())
+                );
+
+        // Si el movimiento existe, actualizar el estado de la liquidación
+        if (movimientoEncontrado) {
+
+            consultaCRUDCuentasOut.actualizarEstadoLiquidacion(
+                liquidacionPendiente.getId(),
+                "realizada"
+            );
+
+            // Retornar la misma liquidación, actualizando su estado
+            liquidacionPendiente.setEstado("realizada");
+
+            return new LiquidacionResponse(
+                viajeId,
+                minutos,
+                tarifaBase,
+                recargo,
+                descuento,
+                total,
+                "realizada"
+            );
+        }
 
         // 9. Validar que el saldo alcance
 

@@ -12,4 +12,6 @@ public interface ConsultaCRUDCuentasOut {
 
     HistorialMovimientosResponse consultarMovimientos(String referencia); 
 
+    void actualizarEstadoLiquidacion(String liquidacionId, String estado);
+
 }
