@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
@@ -27,16 +28,16 @@ import com.example.midliquidacion.dominio.modelos.out.response.ZonaResponse;
 public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
     //TO DO: Agregar ruta API Gateway en app properties
     
-    private final RestClient restClient;
+    private final RestClient viajesRestClient;
 
-    public ConsultaViajeZonaImpl(RestClient restClient) {
-        this.restClient = restClient;
+    public ConsultaViajeZonaImpl(@Qualifier("viajesRestClient") RestClient viajesRestClient) {
+        this.viajesRestClient = viajesRestClient;
     }
     
     @Override
     public ViajesResponse consultarViaje(String viajeId) {
         try{
-            return restClient.get()
+            return viajesRestClient.get()
                 .uri("/viajes/{viajeId}", viajeId)
                 .retrieve()
                 .body(ViajesResponse.class);
@@ -78,7 +79,7 @@ public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
     public ZonaResponse consultarZona(String zonaId) {
 
         try{
-            return restClient.get()
+            return viajesRestClient.get()
                 .uri("/zonas/{zonaId}", zonaId)
                 .retrieve()
                 .body(ZonaResponse.class);
@@ -120,7 +121,7 @@ public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
     public boolean esPrimerViaje(String usuarioId) {
 
         try{
-            PaginatedResponse<ViajesResponse> response = restClient.get()
+            PaginatedResponse<ViajesResponse> response = viajesRestClient.get()
                 .uri(uriBuilder -> uriBuilder
                     .path("/viajes")
                     .queryParam("usuarioId", usuarioId)
@@ -192,7 +193,7 @@ public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
 
                 int paginaActual = pagina;
                 PaginatedResponse<ViajesResponse> respuesta =
-                        restClient.get()
+                        viajesRestClient.get()
                                 .uri(uriBuilder -> uriBuilder
                                         .path("/viajes")
                                         .queryParam("usuarioId", usuarioId)

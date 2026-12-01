@@ -94,7 +94,8 @@ public class TotalViajeCuentaImpl implements TotalViajesCuentasIn{
         List<MovimientoResponse> movimientosViajes =
             historial.getDatos().stream()
                 .filter(movimiento ->
-                    idsViajes.contains(movimiento.getReferencia())
+                    "debito".equalsIgnoreCase(movimiento.getTipo())
+                    && idsViajes.contains(movimiento.getReferencia())
                 )
                 .toList();
 

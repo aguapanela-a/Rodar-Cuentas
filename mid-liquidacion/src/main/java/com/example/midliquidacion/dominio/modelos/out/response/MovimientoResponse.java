@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class MovimientoResponse {
 
-    private Integer monto;
+    private Long monto;
     private String tipo;
     private String referencia;
     private String creadoEn;

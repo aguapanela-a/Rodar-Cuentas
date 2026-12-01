@@ -2,6 +2,7 @@ package com.example.midliquidacion.infraestructura.adaptadores_entrada;
 
 import com.example.midliquidacion.infraestructura.DTOs.MoviemientoSalidaDTO;
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.CrearMovimientoIn;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.stripe.exception.SignatureVerificationException;
@@ -47,41 +48,46 @@ public class WebhookStripe {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
 
+        JsonNode payloadJson;
         try {
-            // constructEvent usa el webhook secret para validar la firma y convertir el JSON en un Event.
-            Event event = Webhook.constructEvent(payload, stripeSignature, webhookSecret);
-
-            // Solo el cierre exitoso de Checkout debe generar la recarga.
-            if (!"checkout.session.completed".equals(event.getType())) {
-                return ResponseEntity.ok().build();
-            }
-
-            // Leemos el objeto crudo del evento para obtener los datos personalizados enviados en la sesión.
-            JsonNode payloadJson = objectMapper.readTree(payload);
-            JsonNode metadata = payloadJson.path("data").path("object").path("metadata");
-
-            if (metadata == null || metadata.isMissingNode() || metadata.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-            }
-
-            // La cédula se mantiene como String porque así se identifica al usuario en la base de datos.
-            String cedula = metadata.path("cedula").asText("").trim();
-            if (cedula.isBlank()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-            }
-
-            // Stripe devuelve el monto como texto dentro de la metadata; lo convertimos a BigDecimal.
-            BigDecimal monto = new BigDecimal(metadata.path("monto").asText("0"));
-
-            // Creamos la recarga usando la cédula, el tipo fijo y una referencia vacía.
-            return ResponseEntity.ok(
-                    crearMovimientoIn.crearMovimiento(cedula, "recarga", "", monto)
-            );
-        } catch (SignatureVerificationException e) {
-            // Si la firma no coincide, rechazamos el webhook sin procesarlo.
+            payloadJson = objectMapper.readTree(payload);
+        } catch (JsonProcessingException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        } catch (Exception e) {
-            throw new IllegalStateException("No se pudo procesar el webhook de Stripe", e);
         }
+
+        Event event;
+        try {
+            event = Webhook.constructEvent(payload, stripeSignature, webhookSecret);
+        } catch (SignatureVerificationException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        if (!"checkout.session.completed".equals(event.getType())) {
+            return ResponseEntity.ok().build();
+        }
+
+        JsonNode objetoPago = payloadJson.path("data").path("object");
+        JsonNode metadata = objetoPago.path("metadata");
+        if (metadata.isMissingNode() || metadata.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        String referencia = objetoPago.path("id").asText("").trim();
+        String cedula = metadata.path("cedula").asText("").trim();
+        String montoTexto = metadata.path("monto").asText("").trim();
+        if (referencia.isBlank() || cedula.isBlank() || montoTexto.isBlank()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        BigDecimal monto;
+        try {
+            monto = new BigDecimal(montoTexto);
+        } catch (NumberFormatException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        return ResponseEntity.ok(
+                crearMovimientoIn.crearMovimiento(cedula, "recarga", referencia, monto)
+        );
     }
 }
