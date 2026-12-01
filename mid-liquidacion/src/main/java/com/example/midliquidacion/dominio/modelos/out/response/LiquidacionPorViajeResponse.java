@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 public class LiquidacionPorViajeResponse {
 
     private String id;
-    private String viajeId;
+    private String referencia;
     private String cedula;
     private String estado;
 }

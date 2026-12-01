@@ -1,12 +1,14 @@
 package com.example.midliquidacion.aplicacion.casosUso;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.LiquidarViajeIn;
-import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ActualizarLiquidacionOut;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUDCuentasOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
 import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ViajesResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ZonaResponse;
 import com.example.midliquidacion.dominio.servicios.CalcularMinutos;
@@ -15,23 +17,25 @@ import com.example.midliquidacion.dominio.servicios.CalcularTarifa;
 public class LiquidarViajeImpl implements LiquidarViajeIn {
 
     private final ConsultaViajeZonaOut consultaViajeZonaOut;
-    private final ActualizarLiquidacionOut actualizarLiquidacionOut;
     private final RegistrarMovimientoOut registrarMovimientoOut;
     private final CalcularTarifa calcularTarifa;
     private final CalcularMinutos calcularMinutos;
+    private final ConsultaCRUDCuentasOut consultaCRUDCuentasOut;
 
     public LiquidarViajeImpl(
             ConsultaViajeZonaOut consultaViajeZonaOut,
-            ActualizarLiquidacionOut actualizarLiquidacionOut,
+        //     ActualizarLiquidacionOut actualizarLiquidacionOut,
             RegistrarMovimientoOut registrarMovimientoOut,
             CalcularTarifa calcularTarifa,
-            CalcularMinutos calcularMinutos
+            CalcularMinutos calcularMinutos,
+            ConsultaCRUDCuentasOut consultaCRUDCuentasOut
     ) {
         this.consultaViajeZonaOut = consultaViajeZonaOut;
-        this.actualizarLiquidacionOut = actualizarLiquidacionOut;
+        // this.actualizarLiquidacionOut = actualizarLiquidacionOut;
         this.registrarMovimientoOut = registrarMovimientoOut;
         this.calcularTarifa = calcularTarifa;
         this.calcularMinutos = calcularMinutos;
+        this.consultaCRUDCuentasOut = consultaCRUDCuentasOut;
     }
 
     @Override
@@ -53,24 +57,23 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
 
         // 2. Buscar la liquidación correspondiente
 
-        //TODO: Esto es conexion API Nicolas
+        List<LiquidacionPorViajeResponse> liquidaciones = consultaCRUDCuentasOut.consultarViaje(viaje.usuarioId());
 
-        // List<LiquidacionPorViajeResponse> liquidaciones =
-        //         .consultarLiquidaciones(viaje.usuarioId());
+        // Buscar la liquidación correspondiente al viaje
+        LiquidacionPorViajeResponse liquidacionPendiente =
+            liquidaciones.stream()
+                .filter(l -> viajeId.equals(l.getReferencia()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException(
+                        "No se encontró la liquidación del viaje"
+                ));
 
-        // LiquidacionPorViajeResponse liquidacionPendiente =
-        //         liquidaciones.stream()
-        //                 .filter(l -> viajeId.equals(l.viajeId()))
-        //                 .findFirst()
-        //                 .orElseThrow(() -> new IllegalStateException(
-        //                         "No se encontró la liquidación del viaje"
-        //                 ));
-
-        // if (!"pendiente".equalsIgnoreCase(liquidacionPendiente.estado())) {
-        //     throw new IllegalStateException(
-        //             "La liquidación del viaje ya fue procesada"
-        //     );
-        // }
+        // Validar que la liquidación esté pendiente
+        if (!"pendiente".equalsIgnoreCase(liquidacionPendiente.getEstado())) {
+            throw new IllegalStateException(
+                "La liquidación del viaje ya fue procesada"
+            );
+        }
 
         //TODO: Confirmar que el movimiento no exista con el viajeId y si ya se cobró, cambiar el estado
         //TODO: Meterle códigos de respuesta

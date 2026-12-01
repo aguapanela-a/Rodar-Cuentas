@@ -9,7 +9,6 @@ import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViaj
 import com.example.midliquidacion.dominio.modelos.out.response.PaginatedResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ViajesResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ZonaResponse;
-import com.example.midliquidacion.infraestructura.config.RestClientConfig;
 
 //Contiene la conexion a la API de viajes y zonas
 
@@ -19,15 +18,10 @@ public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
     
     private final RestClient restClient;
 
-    public ConsultaViajeZonaImpl(
-        RestClient.Builder builder,
-        @Value("${api.gateway.url}") String gatewayUrl
-    ) {
-        this.restClient = builder
-            .baseUrl(gatewayUrl)
-            .build();
+    public ConsultaViajeZonaImpl(RestClient restClient) {
+        this.restClient = restClient;
     }
-
+    
     @Override
     public ViajesResponse consultarViaje(String viajeId) {
 
