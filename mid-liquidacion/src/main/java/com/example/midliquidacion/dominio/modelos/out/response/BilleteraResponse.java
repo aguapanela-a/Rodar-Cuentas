@@ -1,4 +1,4 @@
-package com.example.midliquidacion.dominio.modelos.response;
+package com.example.midliquidacion.dominio.modelos.out.response;
 
 import java.math.BigDecimal;
 

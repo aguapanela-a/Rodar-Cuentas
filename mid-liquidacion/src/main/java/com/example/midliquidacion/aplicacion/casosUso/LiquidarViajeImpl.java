@@ -1,19 +1,14 @@
 package com.example.midliquidacion.aplicacion.casosUso;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.LiquidarViajeIn;
-import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ActualizarLiquidacionOut;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
-
-import com.example.midliquidacion.dominio.modelos.response.LiquidacionEstadoResponse;
-import com.example.midliquidacion.dominio.modelos.response.LiquidacionPorViajeResponse;
-import com.example.midliquidacion.dominio.modelos.response.LiquidacionResponse;
-import com.example.midliquidacion.dominio.modelos.response.ViajesResponse;
-import com.example.midliquidacion.dominio.modelos.response.ZonaResponse;
-
+import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.ViajesResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.ZonaResponse;
 import com.example.midliquidacion.dominio.servicios.CalcularMinutos;
 import com.example.midliquidacion.dominio.servicios.CalcularTarifa;
 
@@ -57,22 +52,25 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
 
 
         // 2. Buscar la liquidación correspondiente
-        List<LiquidacionPorViajeResponse> liquidaciones =
-                consultaViajeZonaOut.consultarLiquidaciones(viaje.usuarioId());
 
-        LiquidacionPorViajeResponse liquidacionPendiente =
-                liquidaciones.stream()
-                        .filter(l -> viajeId.equals(l.viajeId()))
-                        .findFirst()
-                        .orElseThrow(() -> new IllegalStateException(
-                                "No se encontró la liquidación del viaje"
-                        ));
+        //TODO: Esto es conexion API Nicolas
 
-        if (!"pendiente".equalsIgnoreCase(liquidacionPendiente.estado())) {
-            throw new IllegalStateException(
-                    "La liquidación del viaje ya fue procesada"
-            );
-        }
+        // List<LiquidacionPorViajeResponse> liquidaciones =
+        //         .consultarLiquidaciones(viaje.usuarioId());
+
+        // LiquidacionPorViajeResponse liquidacionPendiente =
+        //         liquidaciones.stream()
+        //                 .filter(l -> viajeId.equals(l.viajeId()))
+        //                 .findFirst()
+        //                 .orElseThrow(() -> new IllegalStateException(
+        //                         "No se encontró la liquidación del viaje"
+        //                 ));
+
+        // if (!"pendiente".equalsIgnoreCase(liquidacionPendiente.estado())) {
+        //     throw new IllegalStateException(
+        //             "La liquidación del viaje ya fue procesada"
+        //     );
+        // }
 
         //TODO: Confirmar que el movimiento no exista con el viajeId y si ya se cobró, cambiar el estado
         //TODO: Meterle códigos de respuesta
@@ -128,23 +126,26 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         );
 
         // 10. Actualizar estado de la liquidación
-        LiquidacionEstadoResponse liquidacionActualizada =
-                actualizarLiquidacionOut.actualizarEstado(
-                        liquidacionPendiente.id(),
-                        "realizada"
-                );
+
+        //TODO: Que este metodo envíe a la api de nicolas
+        // LiquidacionRequest liquidacionActualizada =
+        //         actualizarLiquidacionOut.actualizarEstado(
+        //                 liquidacionPendiente.id(),
+        //                 "realizada"
+        //         );
 
         // 11. Consultar saldo restante y construir respuesta
-        // Aquí falta integrar la consulta de saldo mediante el puerto existente.
+        // TODO: Aquí falta integrar la consulta de saldo mediante el puerto existente.
 
-        return new LiquidacionResponse(
-                viajeId,
-                minutos,
-                tarifaBase,
-                recargo,
-                descuento,
-                total,
-                liquidacionActualizada.estado()
-        );
+        // return new LiquidacionResponse(
+        //         viajeId,
+        //         minutos,
+        //         tarifaBase,
+        //         recargo,
+        //         descuento,
+        //         total,
+        //         liquidacionActualizada.estado()
+        // );
+        return null;
     }
 }

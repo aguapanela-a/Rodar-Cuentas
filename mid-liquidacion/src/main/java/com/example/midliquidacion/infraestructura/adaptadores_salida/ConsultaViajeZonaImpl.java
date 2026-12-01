@@ -1,11 +1,14 @@
 package com.example.midliquidacion.infraestructura.adaptadores_salida;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
-import com.example.midliquidacion.dominio.modelos.PaginatedResponse;
-import com.example.midliquidacion.dominio.modelos.ViajesResponse;
-import com.example.midliquidacion.dominio.modelos.ZonaResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.PaginatedResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.ViajesResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.ZonaResponse;
 import com.example.midliquidacion.infraestructura.config.RestClientConfig;
 
 //Contiene la conexion a la API de viajes y zonas

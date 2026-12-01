@@ -1,10 +1,10 @@
 package com.example.midliquidacion.aplicacion.puertos.puertos_salida;
 
-import com.example.midliquidacion.dominio.modelos.response.LiquidacionEstadoResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 
 public interface ActualizarLiquidacionOut {
 
-    LiquidacionEstadoResponse actualizarEstado(
+    LiquidacionPorViajeResponse actualizarEstado(
             String liquidacionId,
             String estado
     );

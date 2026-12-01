@@ -1,4 +1,4 @@
-package com.example.midliquidacion.dominio.modelos.request;
+package com.example.midliquidacion.dominio.modelos.out.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,8 +1,9 @@
 package com.example.midliquidacion.aplicacion.puertos.puertos_entrada;
 
-import com.example.midliquidacion.dominio.modelos.response.LiquidacionResponse;
-
 //Interfaz para liquidar el viaje
+
+import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
+
 public interface LiquidarViajeIn {
     LiquidacionResponse liquidarViaje(String viajeId);
 }
