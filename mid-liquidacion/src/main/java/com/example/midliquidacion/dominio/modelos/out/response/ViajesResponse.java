@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 //Solo tiene los datos necesarios del API
 
 public record ViajesResponse(
+    String id,
     String usuarioId,
     String zonaDestinoId,
     String estado,
