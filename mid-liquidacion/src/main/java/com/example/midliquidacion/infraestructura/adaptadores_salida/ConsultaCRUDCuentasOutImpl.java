@@ -21,10 +21,11 @@ import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorVia
 @Component 
 public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
 
-    private final RestClient restClient;
 
-    public ConsultaCRUDCuentasOutImpl(RestClient restClient) {
-        this.restClient = restClient;
+    private final RestClient cuentasRestClient;
+
+    public ConsultaCRUDCuentasOutImpl(@Qualifier("cuentasRestClient") RestClient cuentasRestClient) {
+        this.cuentasRestClient = cuentasRestClient;
     }
 
     @Override
@@ -32,7 +33,7 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
         try {
             
             List<LiquidacionPorViajeResponse> liquidaciones =
-                restClient.get()
+                cuentasRestClient.get()
                     .uri("/usuarios/{usuarioId}/liquidaciones", usuarioId)
                     .retrieve()
                     .body(new ParameterizedTypeReference<
@@ -78,7 +79,7 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
     public HistorialMovimientosResponse consultarMovimientos(String usuarioId) {
         try{
 
-            return restClient.get()
+            return cuentasRestClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/usuarios/{usuarioId}/movimientos")
                         .queryParam("tipo", "debito")
@@ -127,7 +128,7 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
             String liquidacionId, String estado) {
         try{
 
-            restClient.patch()
+            cuentasRestClient.patch()
                     .uri("/liquidaciones/{liquidacionId}", liquidacionId)
                     .body(Map.of("estado", estado))
                     .retrieve()
@@ -171,7 +172,7 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
     public BilleteraResponse consultarSaldo(String usuarioId) {
 
         try {
-            return restClient.get()
+            return cuentasRestClient.get()
                 .uri("/usuarios/{usuarioId}/billetera", usuarioId)
                 .retrieve()
                 .body(BilleteraResponse.class);

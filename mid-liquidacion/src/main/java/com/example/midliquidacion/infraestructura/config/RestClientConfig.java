@@ -8,13 +8,13 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class RestClientConfig {
 
-    @Bean
-    public RestClient restClient(
+    @Bean("cuentasRestClient")
+    public RestClient cuentasRestClient(
         RestClient.Builder builder,
-        @Value("${api.gateway.url}") String gatewayUrl
+        @Value("${api.cuentas.url}") String url
     ) {
         return builder
-            .baseUrl(gatewayUrl)
+            .baseUrl(url)
             .build();
     }
 }

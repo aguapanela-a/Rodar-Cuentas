@@ -36,10 +36,4 @@ public class ConfiguracionApp {
         return new RecargarSaldoImpl(verificarRecarga, usuariosCrud, pasarelaPagos);
     }
 
-    @Bean
-    public RestClient restClient() {
-        return RestClient.builder()
-                .baseUrl(url)
-                .build();
-    }
 }
