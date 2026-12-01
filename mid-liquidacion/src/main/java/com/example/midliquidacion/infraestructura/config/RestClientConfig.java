@@ -17,4 +17,13 @@ public class RestClientConfig {
             .baseUrl(url)
             .build();
     }
+
+    @Bean("viajesRestClient")
+    public RestClient viajesRestClient(
+        RestClient.Builder builder,
+        @Value("${api.viajes.gateway}") String url
+    ) {
+        return builder
+            .baseUrl(url)
+            .build();   
 }
