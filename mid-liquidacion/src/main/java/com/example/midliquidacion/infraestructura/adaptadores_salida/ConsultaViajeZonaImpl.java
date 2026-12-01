@@ -1,5 +1,11 @@
 package com.example.midliquidacion.infraestructura.adaptadores_salida;
 
+import java.time.OffsetDateTime;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -153,6 +159,93 @@ public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
                 HttpStatus.BAD_GATEWAY,
                 "error_consultando_billetera",
                 "Error al procesar respuesta del servicio consulta de viajes"
+            );
+        }
+    }
+
+    @Override
+    public List<ViajesResponse> consultarViajesUsuarioMes(
+            String usuarioId, YearMonth anioMes) {
+
+        try {
+            // 1. Construir el intervalo de fechas del mes
+            ZoneId zonaHoraria = ZoneId.of("America/Bogota");
+
+            OffsetDateTime desde = anioMes.atDay(1)
+                    .atStartOfDay(zonaHoraria)
+                    .toOffsetDateTime();
+
+            OffsetDateTime hasta = anioMes.plusMonths(1)
+                    .atDay(1)
+                    .atStartOfDay(zonaHoraria)
+                    .toOffsetDateTime();
+
+            // 2. Preparar la colección de viajes
+            List<ViajesResponse> viajes = new ArrayList<>();
+
+            int pagina = 0;
+            int tamano = 100;
+            int totalPaginas;
+
+            // 3. Consultar todas las páginas
+            do {
+
+                int paginaActual = pagina;
+                PaginatedResponse<ViajesResponse> respuesta =
+                        restClient.get()
+                                .uri(uriBuilder -> uriBuilder
+                                        .path("/viajes")
+                                        .queryParam("usuarioId", usuarioId)
+                                        .queryParam("desde", desde)
+                                        .queryParam("hasta", hasta)
+                                        .queryParam("page", paginaActual)
+                                        .queryParam("size", tamano)
+                                        .build())
+                                .retrieve()
+                                .body(new ParameterizedTypeReference<
+                                        PaginatedResponse<ViajesResponse>>() {});
+
+                // 4. Validar respuesta
+                if (respuesta == null || respuesta.content() == null) {
+                    throw new LiquidationException(
+                            HttpStatus.BAD_GATEWAY,
+                            "respuesta_viajes_invalida",
+                            "No se pudo obtener una respuesta válida del servicio de viajes"
+                    );
+                }
+
+                // 5. Acumular los viajes
+                viajes.addAll(respuesta.content());
+
+                totalPaginas = respuesta.totalPages() != null
+                        ? respuesta.totalPages()
+                        : 0;
+
+                pagina++;
+
+            } while (pagina < totalPaginas);
+
+            return viajes;
+
+        } catch (HttpServerErrorException ex) {
+            throw new LiquidationException(
+                    HttpStatus.BAD_GATEWAY,
+                    "error_consultando_viajes",
+                    "El servicio de viajes presentó un error"
+            );
+
+        } catch (ResourceAccessException ex) {
+            throw new LiquidationException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "servicio_viajes_no_disponible",
+                    "No fue posible conectar con el servicio de viajes"
+            );
+
+        } catch (RestClientException ex) {
+            throw new LiquidationException(
+                    HttpStatus.BAD_GATEWAY,
+                    "error_consultando_viajes",
+                    "Error al procesar la respuesta del servicio de viajes"
             );
         }
     }
