@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUDCuentasOut;
+import com.example.midliquidacion.dominio.modelos.out.response.BilleteraResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 
@@ -55,6 +56,14 @@ public class ConsultaCRUDCuentasOutImpl implements ConsultaCRUDCuentasOut {
                 .body(Map.of("estado", estado))
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    @Override
+    public BilleteraResponse consultarSaldo(String usuarioId){
+        return restClient.get()
+                .uri("/usuarios/{id}/billetera", usuarioId)
+                .retrieve()
+                .body(BilleteraResponse.class);
     }
     
 }

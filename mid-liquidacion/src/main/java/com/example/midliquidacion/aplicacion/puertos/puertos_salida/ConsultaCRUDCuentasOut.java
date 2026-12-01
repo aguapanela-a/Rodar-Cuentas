@@ -2,8 +2,9 @@ package com.example.midliquidacion.aplicacion.puertos.puertos_salida;
 
 import java.util.List;
 
-import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.BilleteraResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
+import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 
 
 public interface ConsultaCRUDCuentasOut {
@@ -13,5 +14,7 @@ public interface ConsultaCRUDCuentasOut {
     HistorialMovimientosResponse consultarMovimientos(String referencia); 
 
     void actualizarEstadoLiquidacion(String liquidacionId, String estado);
+
+    BilleteraResponse consultarSaldo(String usuarioId);
 
 }

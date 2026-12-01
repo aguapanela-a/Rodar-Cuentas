@@ -8,7 +8,7 @@ import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUD
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaViajeZonaOut;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
 import com.example.midliquidacion.dominio.modelos.in.response.LiquidacionResponse;
-import com.example.midliquidacion.dominio.modelos.out.request.LiquidacionRequest;
+import com.example.midliquidacion.dominio.modelos.out.response.BilleteraResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.HistorialMovimientosResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.LiquidacionPorViajeResponse;
 import com.example.midliquidacion.dominio.modelos.out.response.ViajesResponse;
@@ -40,7 +40,7 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
 
 
 
-        //TODO: Meterle códigos de respuesta
+        //TO DO: Meterle códigos de respuesta
     @Override
     public LiquidacionResponse liquidarViaje(String viajeId) {
 
@@ -129,6 +129,16 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
                     && viajeId.equals(movimiento.getReferencia())
                 );
 
+        // 9. Validar que el saldo alcance
+        BilleteraResponse billetera =
+            consultaCRUDCuentasOut.consultarSaldo(viaje.usuarioId());
+
+        if (billetera == null) {
+            throw new IllegalStateException(
+                "No se pudo consultar la billetera del usuario"
+            );
+        }
+
         // Si el movimiento existe, actualizar el estado de la liquidación
         if (movimientoEncontrado) {
 
@@ -137,17 +147,23 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
             //Retorna los datos que ya estaban, y cambia el estado sin 
             return new LiquidacionResponse(
                 viajeId,
-                minutos,
                 tarifaBase,
                 recargo,
                 descuento,
                 total,
-                "realizada"
+                billetera.getSaldo()
             );
         }
 
-        // 9. Validar que el saldo alcance
-        //TO DO: Consultar api crud saldo del usuario
+        if (billetera.getSaldo() == null ||
+                billetera.getSaldo().compareTo(total) < 0) {
+
+            throw new IllegalStateException(
+                "El usuario no cuenta con saldo suficiente para liquidar el viaje"
+            );
+        }
+
+        BigDecimal saldoRestante = billetera.getSaldo().subtract(total);
 
 
         // 10. Registrar débito
@@ -161,16 +177,14 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
         // 10. Actualizar estado de la liquidación
         cambiarEstadoLiquidacion(liquidacionPendiente.getId());
 
-        // return new LiquidacionResponse(
-        //         viajeId,
-        //         minutos,
-        //         tarifaBase,
-        //         recargo,
-        //         descuento,
-        //         total,
-        //         liquidacionActualizada.estado()
-        // );
-        return null;
+        return new LiquidacionResponse(
+                viajeId,
+                tarifaBase,
+                recargo,
+                descuento,
+                total,
+                saldoRestante
+        );
     }
 
 

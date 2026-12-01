@@ -18,5 +18,4 @@ public class LiquidacionResponse {
     private BigDecimal descuento;
     private BigDecimal total;
     private BigDecimal saldoRestante;
-    private String estadoFinal;
 }
