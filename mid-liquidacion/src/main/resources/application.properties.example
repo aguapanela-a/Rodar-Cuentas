@@ -3,7 +3,7 @@
 
 spring.application.name=mid-liquidacion
 
-server.port=8081
+server.port=8080
 
 stripe.publishablekey=awawa
 stripe.secretkey=owowo
