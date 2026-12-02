@@ -1,0 +1,7 @@
+curl --request POST \
+  --url 'https://api-mid-cuentas.wonderfulpond-58e3a095.mexicocentral.azurecontainerapps.io/liquidacion/liquidaciones' \
+  --header 'Authorization: Bearer <TOKEN>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "viajeId": "v1"
+  }'
