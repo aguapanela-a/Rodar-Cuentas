@@ -64,13 +64,15 @@ Copie `.env.example` a `.env` en la raíz y ponga la clave real (`.env` está en
 | Variable | Por defecto | Uso |
 |---|---|---|
 | `PORT` | `8080` | Puerto HTTP |
-| `GATEWAY_SECRET` | *(vacío)* | Valor que debe traer la cabecera `X-Gateway-Secret` (el filtro que lo valida está pendiente de reimplementar). |
+| `API_SECRET_KEY` | *(obligatoria)* | Valor que debe traer la cabecera `X-Gateway-Secret`. También se acepta `GATEWAY_SECRET` por compatibilidad. |
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/rodar_cuentas` | URL JDBC de PostgreSQL |
 | `SPRING_DATASOURCE_USERNAME` | `postgres` | Usuario de la BD |
 | `SPRING_DATASOURCE_PASSWORD` | *(vacío, definir en `.env`)* | Clave de la BD |
 | `DB_POOL_MAX` | `5` | Conexiones máximas por instancia (Hikari) |
 | `POSTGRES_PORT` | `5432` | Solo para `docker compose`: puerto del host |
 | `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` | `rodar_cuentas` / `postgres` / *(obligatoria)* | Solo para `docker compose`: base, usuario y clave del contenedor |
+
+Si ambas variables de secreto están vacías, la API no inicia; la cabecera no se desactiva silenciosamente.
 
 ### Azure Database for PostgreSQL
 
@@ -79,7 +81,7 @@ SPRING_DATASOURCE_URL=jdbc:postgresql://<servidor>.postgres.database.azure.com:5
 SPRING_DATASOURCE_USERNAME=<usuario>
 SPRING_DATASOURCE_PASSWORD=<clave>
 DB_POOL_MAX=5
-GATEWAY_SECRET=<el mismo secreto configurado en el gateway>
+API_SECRET_KEY=<el mismo secreto configurado en el gateway>
 ```
 
 - `?sslmode=require` es obligatorio: Azure rechaza conexiones sin TLS.

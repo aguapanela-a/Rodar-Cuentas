@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,8 +23,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * El contenedor se inicia una sola vez (bloque static) y lo comparten todas las clases.
  * Cada prueba crea sus propios usuarios con cédula y correo aleatorios.
  */
-@SpringBootTest
+@SpringBootTest(properties = "API_SECRET_KEY=test-gateway-secret")
 @AutoConfigureMockMvc
+@Import(IntegracionMockMvcConfiguration.class)
 abstract class IntegracionBase {
 
     @ServiceConnection
