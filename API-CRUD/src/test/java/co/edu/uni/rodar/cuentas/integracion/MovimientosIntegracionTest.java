@@ -27,6 +27,19 @@ class MovimientosIntegracionTest extends IntegracionBase {
         assertThat(movimientosDeUsuario(cedula)).isEqualTo(1);
     }
 
+    @Test
+    void tipoInvalidoResponde400SinModificarLaBilletera() throws Exception {
+        String cedula = crearUsuarioConSaldo(10_000);
+
+        registrarMovimiento(cedula, "transferencia", 1_000, referenciaUnica("invalida"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"))
+                .andExpect(jsonPath("$.detalle.campo").value("tipo"));
+
+        assertThat(saldoEnBd(cedula)).isEqualTo(10_000);
+        assertThat(movimientosDeUsuario(cedula)).isEqualTo(1);
+    }
+
     // ---------- C-HU2: un débito nunca deja el saldo negativo ----------
 
     @Test
@@ -146,5 +159,19 @@ class MovimientosIntegracionTest extends IntegracionBase {
                 .andExpect(jsonPath("$.datos[0].cedula").doesNotExist());
 
         assertThat(saldoEnBd(cedula)).isEqualTo(7_500);
+    }
+
+    @Test
+    void historialRechazaTipoYPaginacionInvalidos() throws Exception {
+        String cedula = crearUsuarioActivo();
+
+        mvc.perform(get("/usuarios/{id}/movimientos", cedula).param("tipo", "transferencia"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"))
+                .andExpect(jsonPath("$.detalle.campo").value("tipo"));
+        mvc.perform(get("/usuarios/{id}/movimientos", cedula).param("pagina", "0"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/usuarios/{id}/movimientos", cedula).param("tamano", "101"))
+                .andExpect(status().isBadRequest());
     }
 }

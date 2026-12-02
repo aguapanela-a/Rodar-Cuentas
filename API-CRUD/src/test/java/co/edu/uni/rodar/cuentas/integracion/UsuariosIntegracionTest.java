@@ -58,6 +58,39 @@ class UsuariosIntegracionTest extends IntegracionBase {
     }
 
     @Test
+    void cedulaYCorreoConFormatoInvalidoResponden400() throws Exception {
+        String cedulaInvalida = """
+                {"cedula": "ABC123", "primerNombre": "Nicolas", "primerApellido": "Castro",
+                 "correo": "%s"}
+                """.formatted(correoUnico());
+        mvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON).content(cedulaInvalida))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"))
+                .andExpect(jsonPath("$.detalle.campo").value("cedula"));
+
+        String correoInvalido = """
+                {"cedula": "%s", "primerNombre": "Nicolas", "primerApellido": "Castro",
+                 "correo": "no-es-correo"}
+                """.formatted(cedulaUnica());
+        mvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON).content(correoInvalido))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"))
+                .andExpect(jsonPath("$.detalle.campo").value("correo"));
+    }
+
+    @Test
+    void propiedadNoDocumentadaEnLaSolicitudResponde400() throws Exception {
+        String cuerpo = """
+                {"cedula": "%s", "primerNombre": "Nicolas", "primerApellido": "Castro",
+                 "correo": "%s", "campoExtra": true}
+                """.formatted(cedulaUnica(), correoUnico());
+
+        mvc.perform(post("/usuarios").contentType(MediaType.APPLICATION_JSON).content(cuerpo))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"));
+    }
+
+    @Test
     void correoRepetidoAlCrearResponde409AunqueCambienLasMayusculas() throws Exception {
         String correo = correoUnico();
         crearUsuario(cedulaUnica(), correo).andExpect(status().isCreated());
@@ -171,6 +204,13 @@ class UsuariosIntegracionTest extends IntegracionBase {
         mvc.perform(get("/usuarios").param("estado", "borrado"))
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/usuarios").param("tamano", "500"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/usuarios").param("pagina", "0"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/usuarios").param("pagina", "no-numero"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("solicitud_invalida"));
+        mvc.perform(get("/usuarios").param("correo", "no-es-correo"))
                 .andExpect(status().isBadRequest());
     }
 }
