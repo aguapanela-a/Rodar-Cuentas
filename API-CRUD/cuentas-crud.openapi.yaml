@@ -13,8 +13,10 @@ info:
     autogenera y no se puede cambiar.
 
     **Acceso:** las rutas se consumen a través del API Gateway del clúster, con un JWT obtenido
-    por Client Credentials. El gateway valida el token y el alcance; las respuestas 401 y 403
-    las genera el gateway, no este servicio.
+    por Client Credentials. El gateway valida el token y el alcance e inyecta la cabecera
+    `X-Gateway-Secret`, que este servicio valida en todas las rutas excepto `GET /health`.
+    Un secreto ausente o inválido genera 401 en este servicio; el gateway también puede responder
+    401 o 403 por problemas con el token o sus alcances.
 
     **Moneda:** todos los montos son enteros en pesos colombianos (COP), sin decimales.
 
@@ -587,7 +589,7 @@ components:
               errores:
                 primerApellido: El primer apellido es obligatorio
     NoAutenticado:
-      description: Token ausente, inválido o vencido. Lo responde el gateway.
+      description: Token inválido en el gateway o cabecera X-Gateway-Secret ausente/inválida en el servicio.
     SinPermiso:
       description: El token no tiene el alcance requerido. Lo responde el gateway.
     UsuarioNoEncontrado:
@@ -610,7 +612,7 @@ components:
         Códigos posibles: `solicitud_invalida` (400), `usuario_no_encontrado` (404),
         `liquidacion_no_encontrada` (404),
         `recurso_no_encontrado` (404, ruta inexistente), `metodo_no_permitido` (405),
-        `tipo_contenido_no_soportado` (415), `cedula_duplicada`, `correo_duplicado`,
+        `acceso_no_autorizado` (401), `tipo_contenido_no_soportado` (415), `cedula_duplicada`, `correo_duplicado`,
         `usuario_inactivo`, `saldo_insuficiente`, `referencia_en_conflicto`,
         `billetera_duplicada`, `conflicto` (409), `error_interno` (500).
       properties:

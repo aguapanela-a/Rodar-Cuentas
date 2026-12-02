@@ -12,9 +12,15 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.web.servlet.MockMvc;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
         "stripe.secretkey=sk_test_ficticia",
@@ -22,12 +28,17 @@ import static org.junit.jupiter.api.Assertions.*;
         "stripe.checkout.cancel-url=https://example.com/cancelacion",
         "stripe.webhook.secret=whsec_test_ficticia",
         "api.cuentas.url=http://localhost:8080",
-        "api.viajes.gateway=http://localhost:8081"
+        "api.viajes.gateway=http://localhost:8081",
+        "api.secret.key=test-gateway-secret"
 })
+@AutoConfigureMockMvc
 class MidLiquidacionApplicationTests {
 
     @Autowired
     private ApplicationContext contexto;
+
+    @Autowired
+    private MockMvc mvc;
 
     @Test
     void contextLoads() {
@@ -41,5 +52,31 @@ class MidLiquidacionApplicationTests {
 
         assertThrows(BusinessException.class,
                 () -> contexto.getBean(RecargarSaldoIn.class).recargarSaldo("123456789", BigDecimal.ZERO));
+    }
+
+    @Test
+    void healthEsPublicoSoloParaGet() throws Exception {
+        mvc.perform(get("/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
+
+        mvc.perform(post("/health"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void rutasProtegidasRechazanLaClaveAusenteOIncorrectaYAceptanLaCorrecta() throws Exception {
+        mvc.perform(get("/liquidaciones"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("acceso_no_autorizado"));
+
+        mvc.perform(get("/liquidaciones")
+                        .header("X-Gateway-Secret", "clave-incorrecta"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.codigo").value("acceso_no_autorizado"));
+
+        mvc.perform(get("/liquidaciones")
+                        .header("X-Gateway-Secret", "test-gateway-secret"))
+                .andExpect(status().isMethodNotAllowed());
     }
 }

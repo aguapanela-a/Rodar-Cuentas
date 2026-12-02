@@ -26,8 +26,14 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-          cache-dependency-path: mid-liquidacion/pom.xml
+          cache-dependency-path: |
+            API-CRUD/pom.xml
+            mid-liquidacion/pom.xml
 
-      - name: Ejecutar pruebas
-        run: ./mvnw test
-        working-directory: mid-liquidacion
+      - name: Test API CRUD
+        working-directory: ./API-CRUD
+        run: mvn -B test
+
+      - name: Test API Mid
+        working-directory: ./mid-liquidacion
+        run: mvn -B test

@@ -1,14 +1,33 @@
 openapi: 3.0.3
 info:
   title: API de Liquidación
-  description: API de liquidaciones de viajes, recargas de saldo, resumen mensual y procesamiento de webhooks de Stripe.
+  description: |
+    API de liquidaciones de viajes, recargas de saldo, resumen mensual y procesamiento de webhooks de Stripe.
+    Las rutas requieren la cabecera `X-Gateway-Secret` inyectada por el API Gateway, excepto `GET /health`.
   version: 1.0.0
 tags:
   - name: Liquidaciones
   - name: Recargas
   - name: Usuarios
   - name: Webhooks
+  - name: Salud
+security:
+  - GatewaySecret: []
 paths:
+  /health:
+    get:
+      tags:
+        - Salud
+      operationId: health
+      summary: Verifica que el servicio esté disponible
+      security: []
+      responses:
+        '200':
+          description: Servicio disponible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
   /liquidaciones:
     post:
       tags:
@@ -28,6 +47,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LiquidacionResponse'
+        '401':
+          $ref: '#/components/responses/GatewayUnauthorized'
         '500':
           description: Error no atendido por el manejador de excepciones. Las LiquidationException lanzadas por este flujo no tienen un manejador registrado.
   /recargar-saldo/{cedula}:
@@ -59,6 +80,8 @@ paths:
                 type: string
                 format: uri
                 nullable: false
+        '401':
+          $ref: '#/components/responses/GatewayUnauthorized'
         '400':
           $ref: '#/components/responses/SolicitudInvalida'
         '404':
@@ -97,6 +120,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TotalViajesMesResponse'
+        '401':
+          $ref: '#/components/responses/GatewayUnauthorized'
         '500':
           description: Error no atendido por el manejador de excepciones. Las LiquidationException lanzadas por este flujo no tienen un manejador registrado.
   /webhook-stripe:
@@ -128,12 +153,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MovimientoCreado'
+        '401':
+          $ref: '#/components/responses/GatewayUnauthorized'
         '400':
           description: Falta la firma, la firma no es válida o faltan datos requeridos en la metadata del evento.
         '500':
           description: No está configurado el secreto del webhook o no se pudo procesar el evento.
 components:
+  securitySchemes:
+    GatewaySecret:
+      type: apiKey
+      in: header
+      name: X-Gateway-Secret
+      description: Secreto compartido configurado con API_SECRET_KEY e inyectado por el gateway.
   responses:
+    GatewayUnauthorized:
+      description: La cabecera X-Gateway-Secret está ausente o no coincide con la clave configurada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+          example:
+            codigo: acceso_no_autorizado
+            mensaje: Acceso no autorizado
+            detalle: {}
     SolicitudInvalida:
       description: El monto de recarga no es válido.
       content:
@@ -153,6 +196,15 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorRespuesta'
   schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: UP
+      additionalProperties: false
     LiquidarViajePeticion:
       type: object
       properties:
