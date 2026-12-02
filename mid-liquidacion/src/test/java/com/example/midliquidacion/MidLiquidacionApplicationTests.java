@@ -79,4 +79,12 @@ class MidLiquidacionApplicationTests {
                         .header("X-Gateway-Secret", "test-gateway-secret"))
                 .andExpect(status().isMethodNotAllowed());
     }
+
+    @Test
+    void webhookStripeNoRequiereLaClaveDelGateway() throws Exception {
+        mvc.perform(post("/webhook-stripe")
+                        .contentType("application/json")
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
 }

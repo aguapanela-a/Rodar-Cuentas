@@ -31,7 +31,8 @@ public class SecretKeyFiltro extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String contextPath = request.getContextPath();
         String requestPath = request.getRequestURI().substring(contextPath.length());
-        return "GET".equals(request.getMethod()) && "/health".equals(requestPath);
+        return ("GET".equals(request.getMethod()) && "/health".equals(requestPath))
+                || ("POST".equals(request.getMethod()) && "/webhook-stripe".equals(requestPath));
     }
 
     @Override
