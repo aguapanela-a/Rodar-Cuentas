@@ -3,7 +3,8 @@ info:
   title: API de Liquidación
   description: |
     API de liquidaciones de viajes, recargas de saldo, resumen mensual y procesamiento de webhooks de Stripe.
-    Las rutas requieren la cabecera `X-Gateway-Secret` inyectada por el API Gateway, excepto `GET /health`.
+    Las rutas requieren la cabecera `X-Gateway-Secret` inyectada por el API Gateway, excepto `GET /health` y `POST /webhook-stripe`.
+    El webhook de Stripe verifica el origen del evento mediante la cabecera `Stripe-Signature`.
   version: 1.0.0
 tags:
   - name: Liquidaciones
@@ -130,6 +131,7 @@ paths:
         - Webhooks
       operationId: recibirWebhookStripe
       summary: Recibe un evento de Stripe
+      security: []
       description: Recibe el payload JSON crudo de Stripe y verifica su firma. Para eventos distintos de checkout.session.completed la respuesta exitosa no contiene cuerpo.
       parameters:
         - name: Stripe-Signature
@@ -153,8 +155,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MovimientoCreado'
-        '401':
-          $ref: '#/components/responses/GatewayUnauthorized'
         '400':
           description: Falta la firma, la firma no es válida o faltan datos requeridos en la metadata del evento.
         '500':
