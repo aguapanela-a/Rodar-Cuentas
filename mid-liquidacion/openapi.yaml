@@ -1,0 +1,287 @@
+openapi: 3.0.3
+info:
+  title: API de Liquidación
+  description: API de liquidaciones de viajes, recargas de saldo, resumen mensual y procesamiento de webhooks de Stripe.
+  version: 1.0.0
+tags:
+  - name: Liquidaciones
+  - name: Recargas
+  - name: Usuarios
+  - name: Webhooks
+paths:
+  /liquidaciones:
+    post:
+      tags:
+        - Liquidaciones
+      operationId: liquidarViaje
+      summary: Liquida un viaje
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiquidarViajePeticion'
+      responses:
+        '200':
+          description: Liquidación realizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiquidacionResponse'
+        '500':
+          description: Error no atendido por el manejador de excepciones. Las LiquidationException lanzadas por este flujo no tienen un manejador registrado.
+  /recargar-saldo/{cedula}:
+    post:
+      tags:
+        - Recargas
+      operationId: recargarSaldo
+      summary: Inicia una recarga de saldo
+      parameters:
+        - name: cedula
+          in: path
+          required: true
+          description: Cédula del usuario.
+          schema:
+            type: string
+            nullable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecargarSaldoPeticion'
+      responses:
+        '200':
+          description: URL de la sesión de pago
+          content:
+            text/plain:
+              schema:
+                type: string
+                format: uri
+                nullable: false
+        '400':
+          $ref: '#/components/responses/SolicitudInvalida'
+        '404':
+          $ref: '#/components/responses/UsuarioNoEncontrado'
+        '409':
+          $ref: '#/components/responses/PagoRechazado'
+        '500':
+          description: Error no atendido, por ejemplo un fallo al consultar servicios externos o al crear la sesión de pago.
+  /usuarios/{id}/resumen-gasto:
+    get:
+      tags:
+        - Usuarios
+      operationId: consultarTotalViajesMes
+      summary: Consulta el resumen de viajes y gastos de un usuario en un mes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identificador del usuario.
+          schema:
+            type: string
+            nullable: false
+        - name: mes
+          in: query
+          required: true
+          description: Mes consultado en formato yyyy-MM, correspondiente a YearMonth de Java.
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+            example: '2026-12'
+            nullable: false
+      responses:
+        '200':
+          description: Resumen mensual de viajes y gastos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TotalViajesMesResponse'
+        '500':
+          description: Error no atendido por el manejador de excepciones. Las LiquidationException lanzadas por este flujo no tienen un manejador registrado.
+  /webhook-stripe:
+    post:
+      tags:
+        - Webhooks
+      operationId: recibirWebhookStripe
+      summary: Recibe un evento de Stripe
+      description: Recibe el payload JSON crudo de Stripe y verifica su firma. Para eventos distintos de checkout.session.completed la respuesta exitosa no contiene cuerpo.
+      parameters:
+        - name: Stripe-Signature
+          in: header
+          required: false
+          description: Firma del evento utilizada para verificar su origen.
+          schema:
+            type: string
+            nullable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Payload JSON crudo del evento de Stripe; el servicio no define un modelo de entrada tipado.
+      responses:
+        '200':
+          description: Evento aceptado. Para checkout.session.completed se devuelve el movimiento creado; para otros tipos de evento la respuesta no tiene cuerpo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MovimientoCreado'
+        '400':
+          description: Falta la firma, la firma no es válida o faltan datos requeridos en la metadata del evento.
+        '500':
+          description: No está configurado el secreto del webhook o no se pudo procesar el evento.
+components:
+  responses:
+    SolicitudInvalida:
+      description: El monto de recarga no es válido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+    UsuarioNoEncontrado:
+      description: No existe un usuario con la cédula indicada.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+    PagoRechazado:
+      description: La pasarela de pagos rechazó la transacción o no generó una URL válida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorRespuesta'
+  schemas:
+    LiquidarViajePeticion:
+      type: object
+      properties:
+        viajeId:
+          type: string
+          nullable: true
+    RecargarSaldoPeticion:
+      type: object
+      properties:
+        valor:
+          type: number
+          nullable: true
+    LiquidacionResponse:
+      type: object
+      required:
+        - viajeId
+        - tarifaBase
+        - recargo
+        - descuento
+        - total
+        - saldoRestante
+      properties:
+        viajeId:
+          type: string
+          nullable: true
+        tarifaBase:
+          type: number
+          nullable: true
+        recargo:
+          type: number
+          nullable: true
+        descuento:
+          type: number
+          nullable: true
+        total:
+          type: number
+          nullable: true
+        saldoRestante:
+          type: number
+          nullable: true
+      additionalProperties: false
+    TotalViajesMesResponse:
+      type: object
+      required:
+        - cantidadViajes
+        - minutosTotales
+        - gastoTotal
+        - viajeMasCaro
+      properties:
+        cantidadViajes:
+          type: integer
+          format: int32
+          nullable: false
+        minutosTotales:
+          type: number
+          nullable: true
+        gastoTotal:
+          type: number
+          nullable: true
+        viajeMasCaro:
+          $ref: '#/components/schemas/Viaje'
+    Viaje:
+      type: object
+      nullable: true
+      required:
+        - id
+        - usuarioId
+        - zonaDestinoId
+        - estado
+        - inicioEn
+        - finEn
+      properties:
+        id:
+          type: string
+          nullable: true
+        usuarioId:
+          type: string
+          nullable: true
+        zonaDestinoId:
+          type: string
+          nullable: true
+        estado:
+          type: string
+          nullable: true
+        inicioEn:
+          type: string
+          format: date-time
+          nullable: true
+        finEn:
+          type: string
+          format: date-time
+          nullable: true
+    MovimientoCreado:
+      type: object
+      required:
+        - usuario_id
+        - tipo
+        - monto
+        - referencia
+        - creadoEn
+      properties:
+        usuario_id:
+          type: string
+          nullable: true
+        tipo:
+          type: string
+          nullable: true
+        monto:
+          type: number
+          nullable: true
+        referencia:
+          type: string
+          nullable: true
+        creadoEn:
+          type: string
+          description: Fecha y hora local serializada desde LocalDateTime.
+          nullable: true
+    ErrorRespuesta:
+      type: object
+      required:
+        - codigo
+        - mensaje
+        - detalle
+      properties:
+        codigo:
+          type: string
+          nullable: false
+        mensaje:
+          type: string
+          nullable: false
+        detalle:
+          description: Detalle adicional del error; puede ser null o un valor de tipo Object.

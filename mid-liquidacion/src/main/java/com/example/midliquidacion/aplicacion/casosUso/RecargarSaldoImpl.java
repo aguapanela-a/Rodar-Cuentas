@@ -2,7 +2,7 @@ package com.example.midliquidacion.aplicacion.casosUso;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_entrada.RecargarSaldoIn;
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.PasarelaPagosOut;
-import com.example.midliquidacion.aplicacion.puertos.puertos_salida.UsuariosCrudOut;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.ConsultaCRUDCuentasOut;
 import com.example.midliquidacion.dominio.excepciones.BusinessException;
 import com.example.midliquidacion.dominio.modelos.ResultadoPago;
 import com.example.midliquidacion.dominio.servicios.VerificarRecarga;
@@ -10,9 +10,9 @@ import java.math.BigDecimal;
 
 public class RecargarSaldoImpl implements RecargarSaldoIn {
     private final VerificarRecarga verificarRecarga;
-    private final UsuariosCrudOut usuariosCrud;
+    private final ConsultaCRUDCuentasOut usuariosCrud;
     private final PasarelaPagosOut pasarelaPagos;
-    public RecargarSaldoImpl(VerificarRecarga verificarRecarga, UsuariosCrudOut usuariosCrud,
+    public RecargarSaldoImpl(VerificarRecarga verificarRecarga, ConsultaCRUDCuentasOut usuariosCrud,
                              PasarelaPagosOut pasarelaPagos) {
         this.verificarRecarga = verificarRecarga;
         this.usuariosCrud = usuariosCrud;

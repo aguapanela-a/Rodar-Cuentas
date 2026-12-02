@@ -1,43 +1,63 @@
 package com.example.midliquidacion.infraestructura.adaptadores_salida;
 
 import com.example.midliquidacion.aplicacion.puertos.puertos_salida.CrearMovimientoOut;
+import com.example.midliquidacion.aplicacion.puertos.puertos_salida.RegistrarMovimientoOut;
 import com.example.midliquidacion.dominio.modelos.Movimiento;
-import com.example.midliquidacion.infraestructura.DTOs.MoviemientoSalidaDTO;
+import com.example.midliquidacion.infraestructura.DTOs.MovimientoRegistroRequestDTO;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.math.BigDecimal;
+
 @Service
-public class CrearMovimientoOutImpl implements CrearMovimientoOut {
+public class CrearMovimientoOutImpl implements CrearMovimientoOut, RegistrarMovimientoOut {
 
-    private final RestClient restClient;
+    private final RestClient cuentasRestClient;
 
-    public CrearMovimientoOutImpl(RestClient restClient) {
-        this.restClient = restClient;
+    public CrearMovimientoOutImpl(@Qualifier("cuentasRestClient") RestClient cuentasRestClient) {
+        this.cuentasRestClient = cuentasRestClient;
     }
 
     @Override
     public void crearMovimiento(Movimiento movimiento) {
+        registrar(
+                movimiento.getUsuario_id(),
+                movimiento.getTipo(),
+                movimiento.getMonto(),
+                movimiento.getReferencia(),
+                null
+        );
+    }
 
-        String cedula = movimiento.getUsuario_id();
+    @Override
+    public void registrarDebito(
+            String usuarioId,
+            BigDecimal monto,
+            String referencia,
+            String descripcion) {
+        registrar(usuarioId, "debito", monto, referencia, descripcion);
+    }
 
-        restClient.post()
-                .uri("/billeteras/{cedula}/movimientos", cedula)
+    private void registrar(
+            String usuarioId,
+            String tipo,
+            BigDecimal monto,
+            String referencia,
+            String descripcion) {
+        cuentasRestClient.post()
+                .uri("/usuarios/{usuarioId}/movimientos", usuarioId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(
-                        MoviemientoSalidaDTO.builder()
-                                .usuario_id(movimiento.getUsuario_id())
-                                .tipo(movimiento.getTipo())
-                                .monto(movimiento.getMonto())
-                                .referencia(movimiento.getReferencia())
-                                .creadoEn(movimiento.getCreadoEn())
+                        MovimientoRegistroRequestDTO.builder()
+                                .tipo(tipo)
+                                .monto(monto.longValueExact())
+                                .referencia(referencia)
+                                .descripcion(descripcion)
                                 .build()
                 )
                 .retrieve()
                 .toBodilessEntity();
-
-
     }
-    // estos implementan los puertos de salida
-    // son las que se comunican con el exterior, en este caso, el CRUD y la pasarela de pagos
 }
