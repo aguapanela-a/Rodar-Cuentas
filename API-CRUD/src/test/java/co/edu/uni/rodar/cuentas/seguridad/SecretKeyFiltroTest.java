@@ -12,16 +12,16 @@ class SecretKeyFiltroTest {
 
     @Test
     void noPermiteIniciarSinUnSecretoConfigurado() {
-        assertThatThrownBy(() -> new SecretKeyFiltro("", " "))
+        assertThatThrownBy(() -> new SecretKeyFiltro(" "))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("must be configured");
     }
 
     @Test
-    void aceptaElSecretoDeGatewayComoAlternativaAlApiSecretKey() throws Exception {
-        SecretKeyFiltro filtro = new SecretKeyFiltro("", "legacy-secret");
+    void aceptaElSecretoConfiguradoEnElHeader() throws Exception {
+        SecretKeyFiltro filtro = new SecretKeyFiltro("configured-secret");
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/usuarios");
-        request.addHeader(SecretKeyFiltro.SECRET_KEY_HEADER, "legacy-secret");
+        request.addHeader(SecretKeyFiltro.SECRET_KEY_HEADER, "configured-secret");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filtro.doFilter(request, response, new MockFilterChain());

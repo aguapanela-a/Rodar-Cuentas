@@ -1,0 +1,20 @@
+curl --request POST \
+  --url 'https://cuentas-api-crud.wonderfulpond-58e3a095.mexicocentral.azurecontainerapps.io/cuentas/usuarios' \
+  --header 'Authorization: Bearer <TOKEN>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "cedula": "1032456789",
+    "primerNombre": "Nicolas",
+    "segundoNombre": "",
+    "primerApellido": "Castro",
+    "segundoApellido": "",
+    "correo": "nicolas@example.com"
+  }'
+
+curl --request POST \
+  --url 'https://cuentas-api-crud.wonderfulpond-58e3a095.mexicocentral.azurecontainerapps.io/cuentas/usuarios/1032456789/liquidaciones' \
+  --header 'Authorization: Bearer <TOKEN>'
+
+curl --request GET \
+  --url 'https://cuentas-api-crud.wonderfulpond-58e3a095.mexicocentral.azurecontainerapps.io/cuentas/usuarios/1032456789/billetera' \
+  --header 'Authorization: Bearer <TOKEN>'

@@ -23,7 +23,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * El contenedor se inicia una sola vez (bloque static) y lo comparten todas las clases.
  * Cada prueba crea sus propios usuarios con cédula y correo aleatorios.
  */
-@SpringBootTest(properties = "API_SECRET_KEY=test-gateway-secret")
+@SpringBootTest(properties = {
+        "API_SECRET_KEY=test-gateway-secret",
+        "DB_POOL_MAX=5"
+})
 @AutoConfigureMockMvc
 @Import(IntegracionMockMvcConfiguration.class)
 abstract class IntegracionBase {

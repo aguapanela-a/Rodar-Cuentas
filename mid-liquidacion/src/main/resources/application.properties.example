@@ -15,3 +15,4 @@ stripe.checkout.cancel-url=
 
 api.cuentas.url=
 api.viajes.gateway=
+api.secret.key=${API_SECRET_KEY}

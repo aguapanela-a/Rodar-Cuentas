@@ -20,12 +20,11 @@ public class SecretKeyFiltro extends OncePerRequestFilter {
 
     private final String secretKey;
 
-    public SecretKeyFiltro(@Value("${API_SECRET_KEY:}") String apiSecretKey,
-                           @Value("${GATEWAY_SECRET:}") String gatewaySecret) {
-        this.secretKey = apiSecretKey.isBlank() ? gatewaySecret : apiSecretKey;
-        if (this.secretKey.isBlank()) {
-            throw new IllegalStateException("API_SECRET_KEY or GATEWAY_SECRET must be configured");
+    public SecretKeyFiltro(@Value("${api.secret.key}") String apiSecretKey) {
+        if (apiSecretKey.isBlank()) {
+            throw new IllegalStateException("API_SECRET_KEY must be configured");
         }
+        this.secretKey = apiSecretKey;
     }
 
     @Override
