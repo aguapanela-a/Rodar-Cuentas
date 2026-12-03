@@ -99,23 +99,26 @@ public class LiquidarViajeImpl implements LiquidarViajeIn {
                 viaje.finEn()
         );
 
-        // 4. Consultar zona
-        ZonaResponse zona =
-                consultaViajeZonaOut.consultarZona(viaje.zonaDestinoId());
+        // 4. Consultar zona (un viaje que termina fuera de toda zona no tiene
+        //    zonaDestinoId: no hay recargo y no se consulta nada)
+        ZonaResponse zona = null;
+        if (viaje.zonaDestinoId() != null && !viaje.zonaDestinoId().isBlank()) {
+            zona = consultaViajeZonaOut.consultarZona(viaje.zonaDestinoId());
 
-        if (zona == null) {
-            throw new LiquidationException(
-                HttpStatus.NOT_FOUND,
-                "zona_no_encontrada",
-                "No se encontró la zona del viaje"
-            );
+            if (zona == null) {
+                throw new LiquidationException(
+                    HttpStatus.NOT_FOUND,
+                    "zona_no_encontrada",
+                    "No se encontró la zona del viaje"
+                );
+            }
         }
 
         // 5. Calcular tarifa base
         BigDecimal tarifaBase = calcularTarifa.calcularTarifa(minutos);
 
         // 6. Calcular recargo
-        BigDecimal recargo = "recargo".equalsIgnoreCase(zona.tipo())
+        BigDecimal recargo = zona != null && "recargo".equalsIgnoreCase(zona.tipo())
                 ? calcularTarifa.zonaRecargo(tarifaBase)
                 : BigDecimal.ZERO;
 
