@@ -28,4 +28,30 @@ class SecretKeyFiltroTest {
 
         assertThat(response.getStatus()).isEqualTo(200);
     }
+
+    @Test
+    void rechazaLaClaveAusenteYSinContinuarLaCadena() throws Exception {
+        assertRejected(null);
+    }
+
+    @Test
+    void rechazaLaClaveIncorrectaYSinContinuarLaCadena() throws Exception {
+        assertRejected("wrong-secret");
+    }
+
+    private void assertRejected(String providedKey) throws Exception {
+        SecretKeyFiltro filtro = new SecretKeyFiltro("configured-secret");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/usuarios");
+        if (providedKey != null) {
+            request.addHeader(SecretKeyFiltro.SECRET_KEY_HEADER, providedKey);
+        }
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        MockFilterChain chain = new MockFilterChain();
+
+        filtro.doFilter(request, response, chain);
+
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getContentAsString()).contains("\"acceso_no_autorizado\"");
+        assertThat(chain.getRequest()).isNull();
+    }
 }
