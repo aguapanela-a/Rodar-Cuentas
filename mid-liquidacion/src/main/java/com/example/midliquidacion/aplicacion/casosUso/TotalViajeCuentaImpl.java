@@ -38,16 +38,28 @@ public class TotalViajeCuentaImpl implements TotalViajesCuentasIn{
     public TotalViajesMesResponse consultarTotalViajesMes(
             String userId, YearMonth anioMes) {
 
-        // 1. Conseguir todos los viajes del usuario en ese mes
-        List<ViajesResponse> viajesUsuarioMes =
-            consultaViajeZonaOut.consultarViajesUsuarioMes(userId, anioMes);
-
-        if (viajesUsuarioMes == null || viajesUsuarioMes.isEmpty()) {
+        // 0. El usuario debe existir en el CRUD de Cuentas (404 si no)
+        if (consultaCRUDCuentasOut.obtenerUsuario(userId).isEmpty()) {
             throw new LiquidationException(
                 HttpStatus.NOT_FOUND,
-                "viajes_no_encontrados",
-                "No se encontraron viajes relacionados al usuario"
+                "usuario_no_encontrado",
+                "El usuario no existe"
             );
+        }
+
+        // 1. Conseguir los viajes FINALIZADOS del usuario en ese mes
+        //    (los iniciados o cancelados no tienen minutos ni cobro)
+        List<ViajesResponse> consultados =
+            consultaViajeZonaOut.consultarViajesUsuarioMes(userId, anioMes);
+        List<ViajesResponse> viajesUsuarioMes = consultados == null
+            ? List.of()
+            : consultados.stream()
+                .filter(viaje -> "finalizado".equalsIgnoreCase(viaje.estado()))
+                .toList();
+
+        // Un mes sin viajes devuelve ceros, no un error (C-HU6)
+        if (viajesUsuarioMes.isEmpty()) {
+            return new TotalViajesMesResponse(0, BigDecimal.ZERO, BigDecimal.ZERO, null);
         }
 
         int cantidadViajes = viajesUsuarioMes.size();
