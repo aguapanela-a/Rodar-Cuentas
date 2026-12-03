@@ -45,8 +45,9 @@ class ConsultaViajeZonaImplTest {
                         """, MediaType.APPLICATION_JSON));
         servidor.expect(requestTo(BASE_URL + "/zonas/z1"))
                 .andRespond(withSuccess("{\"tipo\":\"recargo\"}", MediaType.APPLICATION_JSON));
-        servidor.expect(requestTo(BASE_URL + "/viajes?usuarioId=u1"))
+        servidor.expect(requestTo(BASE_URL + "/viajes?usuarioId=u1&estado=finalizado"))
                 .andExpect(queryParam("usuarioId", "u1"))
+                .andExpect(queryParam("estado", "finalizado"))
                 .andRespond(withSuccess(
                         "{\"content\":[],\"totalElements\":1,\"totalPages\":1}",
                         MediaType.APPLICATION_JSON));
@@ -108,6 +109,18 @@ class ConsultaViajeZonaImplTest {
                 () -> adaptador.consultarViaje("v1")
         );
         assertEquals("servicio_externo_no_disponible", fallo.getCodigo());
+        servidor.verify();
+    }
+
+    @Test
+    void viajeInexistenteONoNumericoDevuelveNull() {
+        servidor.expect(requestTo(BASE_URL + "/viajes/999"))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+        servidor.expect(requestTo(BASE_URL + "/viajes/v1"))
+                .andRespond(withStatus(HttpStatus.BAD_REQUEST));
+
+        assertEquals(null, adaptador.consultarViaje("999"));
+        assertEquals(null, adaptador.consultarViaje("v1"));
         servidor.verify();
     }
 }

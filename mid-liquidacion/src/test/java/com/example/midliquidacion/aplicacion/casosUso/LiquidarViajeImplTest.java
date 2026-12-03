@@ -119,6 +119,20 @@ class LiquidarViajeImplTest {
         verify(cuentas).actualizarEstadoLiquidacion(LIQUIDACION_ID, "realizada");
     }
 
+    @Test
+    void viajeQueTerminaFueraDeZonasNoTieneRecargoNiConsultaZona() {
+        when(viajes.consultarViaje(VIAJE_ID)).thenReturn(new ViajesResponse(
+                VIAJE_ID, USUARIO_ID, null, "finalizado",
+                OffsetDateTime.parse("2026-02-01T10:00:00Z"),
+                OffsetDateTime.parse("2026-02-01T10:10:00Z")));
+
+        LiquidacionResponse respuesta = caso.liquidarViaje(VIAJE_ID);
+
+        assertEquals(new BigDecimal("4500"), respuesta.getTarifaBase());
+        assertEquals(BigDecimal.ZERO, respuesta.getRecargo());
+        verify(viajes, never()).consultarZona(any());
+    }
+
     private static LiquidacionPorViajeResponse liquidacion(String estado) {
         return new LiquidacionPorViajeResponse(LIQUIDACION_ID, VIAJE_ID, USUARIO_ID, estado);
     }

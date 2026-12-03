@@ -41,6 +41,10 @@ public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
                 .uri("/viajes/{viajeId}", viajeId)
                 .retrieve()
                 .body(ViajesResponse.class);
+        } catch (HttpClientErrorException.NotFound | HttpClientErrorException.BadRequest ex) {
+            // Viajes responde 404 si no existe y 400 si el id no es numérico:
+            // en ambos casos el viaje no existe (el caso de uso responde 404).
+            return null;
         } catch (HttpClientErrorException ex) {
 
             throw new LiquidationException(
@@ -125,6 +129,7 @@ public class ConsultaViajeZonaImpl implements ConsultaViajeZonaOut {
                 .uri(uriBuilder -> uriBuilder
                     .path("/viajes")
                     .queryParam("usuarioId", usuarioId)
+                    .queryParam("estado", "finalizado")
                     .build())
                 .retrieve()
                 .body(new ParameterizedTypeReference<PaginatedResponse<ViajesResponse>>() {});

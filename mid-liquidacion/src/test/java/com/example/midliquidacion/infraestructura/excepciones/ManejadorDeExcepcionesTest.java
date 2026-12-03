@@ -2,6 +2,8 @@ package com.example.midliquidacion.infraestructura.excepciones;
 
 import com.example.midliquidacion.dominio.excepciones.BusinessException;
 import com.example.midliquidacion.dominio.excepciones.ExcepcionesLiquidacion;
+import com.example.midliquidacion.dominio.excepciones.LiquidationException;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -50,6 +52,17 @@ class ManejadorDeExcepcionesTest {
                 .andExpect(jsonPath("$.detalle").value("detalle"));
     }
 
+    @Test
+    void liquidationExceptionRespondeConSuPropioCodigoHttp() throws Exception {
+        mvc.perform(get("/errores/viaje-inexistente"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.codigo").value("viaje_no_encontrado"))
+                .andExpect(jsonPath("$.mensaje").value("No se encontró el viaje referido"));
+        mvc.perform(get("/errores/saldo"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("saldo_insuficiente"));
+    }
+
     @RestController
     static class ControladorPrueba {
         @GetMapping("/errores/{tipo}")
@@ -58,6 +71,10 @@ class ManejadorDeExcepcionesTest {
                 case "monto" -> throw new BusinessException("400: monto invalido", "el monto debe ser positivo");
                 case "usuario" -> throw new BusinessException("usuario_no_encontrado", "El usuario no existe");
                 case "pago" -> throw new BusinessException("pago_rechazado", "La pasarela de pagos rechazó la transacción");
+                case "viaje-inexistente" -> throw new LiquidationException(
+                        HttpStatus.NOT_FOUND, "viaje_no_encontrado", "No se encontró el viaje referido");
+                case "saldo" -> throw new LiquidationException(
+                        HttpStatus.CONFLICT, "saldo_insuficiente", "El saldo del usuario no es suficiente");
                 case "anterior-invalido" -> throw new ExcepcionesLiquidacion("dato invalido", "error", "detalle");
                 default -> throw new ExcepcionesLiquidacion("saldo insuficiente", "error", "detalle");
             }
