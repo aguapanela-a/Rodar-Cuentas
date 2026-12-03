@@ -4,6 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
@@ -15,6 +17,8 @@ import java.security.MessageDigest;
 
 @Component
 public class SecretKeyFiltro extends OncePerRequestFilter {
+
+    private static final Logger log = LoggerFactory.getLogger(SecretKeyFiltro.class);
 
     public static final String SECRET_KEY_HEADER = "X-Gateway-Secret";
 
@@ -42,6 +46,8 @@ public class SecretKeyFiltro extends OncePerRequestFilter {
         if (providedKey == null || !MessageDigest.isEqual(
                 secretKey.getBytes(StandardCharsets.UTF_8),
                 providedKey.getBytes(StandardCharsets.UTF_8))) {
+            log.warn("401 en {} {} (header {} presente: {})",
+                    request.getMethod(), request.getRequestURI(), SECRET_KEY_HEADER, providedKey != null);
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
             response.setCharacterEncoding(StandardCharsets.UTF_8.name());
